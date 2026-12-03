@@ -1,0 +1,553 @@
+{
+  "exam": "Data Science exam (Mendeley dataset)",
+  "default_rubric": "2 marks: the core idea of the answer key is present and correct, in any wording, even if short or missing secondary details, examples or exact terms. 1-1.5 marks: relevant and shows some understanding but misses or confuses the central point, is vague or circular, or gives only part of what is asked. 0 marks: blank, unfinished, irrelevant or wrong. Ignore spelling and grammar.",
+  "questions": {
+    "1": {
+      "question_no": 1,
+      "qtype": "mcq",
+      "question": "Which of the following is an assumption of Linear Regression?",
+      "options": {
+        "A": "High multicollinearity",
+        "B": "Little or no autocorrelation",
+        "C": "Heteroscedasticity",
+        "D": "All of the mentioned"
+      },
+      "answer_key": "B",
+      "checklist": [],
+      "rubric_note": "",
+      "max_marks": 1.0
+    },
+    "2": {
+      "question_no": 2,
+      "qtype": "mcq",
+      "question": "In a perfectly fitted regression model, the sum of residuals (errors) should be:",
+      "options": {
+        "A": "Maximum",
+        "B": "Minimum",
+        "C": "Zero",
+        "D": "Unknown"
+      },
+      "answer_key": "C",
+      "checklist": [],
+      "rubric_note": "",
+      "max_marks": 1.0
+    },
+    "3": {
+      "question_no": 3,
+      "qtype": "mcq",
+      "question": "Which distance metric is specifically used for categorical variables or strings of equal length?",
+      "options": {
+        "A": "Hamming Distance",
+        "B": "Euclidean Distance",
+        "C": "Manhattan Distance",
+        "D": "Minkowski Distance"
+      },
+      "answer_key": "A",
+      "checklist": [],
+      "rubric_note": "",
+      "max_marks": 1.0
+    },
+    "4": {
+      "question_no": 4,
+      "qtype": "mcq",
+      "question": "Supervised learning can be split into which two main categories?",
+      "options": {
+        "A": "Classification",
+        "B": "Regression",
+        "C": "Both A & B",
+        "D": "None of the mentioned"
+      },
+      "answer_key": "C",
+      "checklist": [],
+      "rubric_note": "",
+      "max_marks": 1.0
+    },
+    "5": {
+      "question_no": 5,
+      "qtype": "mcq",
+      "question": "Which of the following is an ensemble learning method based on decision trees?",
+      "options": {
+        "A": "Support Vector Machine",
+        "B": "Random Forest",
+        "C": "K-Nearest Neighbors",
+        "D": "Logistic Regression"
+      },
+      "answer_key": "B",
+      "checklist": [],
+      "rubric_note": "",
+      "max_marks": 1.0
+    },
+    "6": {
+      "question_no": 6,
+      "qtype": "mcq",
+      "question": "The process of combining multiple classifiers to improve prediction (e.g., Bagging or Boosting) is called:",
+      "options": {
+        "A": "Voting",
+        "B": "Clustering",
+        "C": "Dimensionality Reduction",
+        "D": "Feature Engineering"
+      },
+      "answer_key": "A",
+      "checklist": [],
+      "rubric_note": "",
+      "max_marks": 1.0
+    },
+    "7": {
+      "question_no": 7,
+      "qtype": "mcq",
+      "question": "In a Confusion Matrix, what is the value of the error for a perfect classifier?",
+      "options": {
+        "A": "Zero",
+        "B": "One",
+        "C": "0.5",
+        "D": "Depends on the dataset"
+      },
+      "answer_key": "A",
+      "checklist": [],
+      "rubric_note": "",
+      "max_marks": 1.0
+    },
+    "8": {
+      "question_no": 8,
+      "qtype": "mcq",
+      "question": "Which visualization tool is most effective for identifying correlations between two continuous variables?",
+      "options": {
+        "A": "Bar Chart",
+        "B": "Box Plot",
+        "C": "Scatter Plot",
+        "D": "Histogram"
+      },
+      "answer_key": "C",
+      "checklist": [],
+      "rubric_note": "",
+      "max_marks": 1.0
+    },
+    "9": {
+      "question_no": 9,
+      "qtype": "mcq",
+      "question": "In a scatter plot, individual data observations are represented as:",
+      "options": {
+        "A": "Points",
+        "B": "Lines",
+        "C": "Bars",
+        "D": "Areas"
+      },
+      "answer_key": "A",
+      "checklist": [],
+      "rubric_note": "",
+      "max_marks": 1.0
+    },
+    "10": {
+      "question_no": 10,
+      "qtype": "mcq",
+      "question": "Which measure of central tendency is most sensitive to outliers?",
+      "options": {
+        "A": "Median",
+        "B": "Mean",
+        "C": "Mode",
+        "D": "Range"
+      },
+      "answer_key": "B",
+      "checklist": [],
+      "rubric_note": "",
+      "max_marks": 1.0
+    },
+    "11": {
+      "question_no": 11,
+      "qtype": "mcq",
+      "question": "In regression analysis, the output (dependent variable) is typically:",
+      "options": {
+        "A": "A category",
+        "B": "A real number",
+        "C": "A boolean",
+        "D": "An image"
+      },
+      "answer_key": "B",
+      "checklist": [],
+      "rubric_note": "",
+      "max_marks": 1.0
+    },
+    "12": {
+      "question_no": 12,
+      "qtype": "mcq",
+      "question": "The process of identifying the most relevant variables to use in a model is known as:",
+      "options": {
+        "A": "Data cleaning",
+        "B": "Column dropping",
+        "C": "Feature selection",
+        "D": "Normalization"
+      },
+      "answer_key": "C",
+      "checklist": [],
+      "rubric_note": "",
+      "max_marks": 1.0
+    },
+    "13": {
+      "question_no": 13,
+      "qtype": "mcq",
+      "question": "Which technique is used to predict a continuous numerical value?",
+      "options": {
+        "A": "Classification",
+        "B": "Regression",
+        "C": "Clustering",
+        "D": "Association"
+      },
+      "answer_key": "B",
+      "checklist": [],
+      "rubric_note": "",
+      "max_marks": 1.0
+    },
+    "14": {
+      "question_no": 14,
+      "qtype": "mcq",
+      "question": "Analysis that involves data points collected or recorded at specific time intervals is called:",
+      "options": {
+        "A": "Linear Analysis",
+        "B": "Binary Analysis",
+        "C": "Time Series",
+        "D": "Discrete Analysis"
+      },
+      "answer_key": "C",
+      "checklist": [],
+      "rubric_note": "",
+      "max_marks": 1.0
+    },
+    "15": {
+      "question_no": 15,
+      "qtype": "mcq",
+      "question": "Which of the following is actually a classification algorithm despite its name?",
+      "options": {
+        "A": "Linear Regression",
+        "B": "Logistic Regression",
+        "C": "Multiple Regression",
+        "D": "Polynomial Regression"
+      },
+      "answer_key": "B",
+      "checklist": [],
+      "rubric_note": "",
+      "max_marks": 1.0
+    },
+    "16": {
+      "question_no": 16,
+      "qtype": "mcq",
+      "question": "Hyperparameters are best described as:",
+      "options": {
+        "A": "Data labels",
+        "B": "Input features",
+        "C": "Parameters of the ML algorithm set before training",
+        "D": "The final weights of a model"
+      },
+      "answer_key": "C",
+      "checklist": [],
+      "rubric_note": "",
+      "max_marks": 1.0
+    },
+    "17": {
+      "question_no": 17,
+      "qtype": "mcq",
+      "question": "(True/False): Logistic regression is used for predicting continuous outcomes.",
+      "options": {
+        "A": "True",
+        "B": "False"
+      },
+      "answer_key": "B",
+      "checklist": [],
+      "rubric_note": "",
+      "max_marks": 1.0
+    },
+    "18": {
+      "question_no": 18,
+      "qtype": "mcq",
+      "question": "In a confusion matrix, where are the \"Correct Predictions\" located?",
+      "options": {
+        "A": "In the first row",
+        "B": "In the upper diagonal",
+        "C": "Along the main diagonal",
+        "D": "In the last column"
+      },
+      "answer_key": "C",
+      "checklist": [],
+      "rubric_note": "",
+      "max_marks": 1.0
+    },
+    "19": {
+      "question_no": 19,
+      "qtype": "mcq",
+      "question": "What is the formula for Precision?",
+      "options": {
+        "A": "TP / (TP + FN)",
+        "B": "TP / (TP + FP)",
+        "C": "TN / (TN + FP)",
+        "D": "(TP + TN) / Total"
+      },
+      "answer_key": "B",
+      "checklist": [],
+      "rubric_note": "",
+      "max_marks": 1.0
+    },
+    "20": {
+      "question_no": 20,
+      "qtype": "mcq",
+      "question": "In Support Vector Machines (SVM), the data points closest to the hyperplane that help define the margin are called:",
+      "options": {
+        "A": "Outliers",
+        "B": "Support vectors",
+        "C": "Clusters",
+        "D": "Centroids"
+      },
+      "answer_key": "B",
+      "checklist": [],
+      "rubric_note": "",
+      "max_marks": 1.0
+    },
+    "21": {
+      "question_no": 21,
+      "qtype": "short",
+      "question": "Define Supervised Learning.",
+      "options": {},
+      "answer_key": "A type of ML where the model is trained on labeled data with known inputs and outputs.",
+      "checklist": [
+        {
+          "point": "Model is trained on LABELLED data (known input-output pairs). Only 'learns from data/examples' without labels = partly",
+          "marks": 2.0
+        }
+      ],
+      "rubric_note": "Must mention training on LABELED data (input-output pairs). 1 mark if only 'learns from data/examples' without labels.",
+      "max_marks": 2.0
+    },
+    "22": {
+      "question_no": 22,
+      "qtype": "short",
+      "question": "Evaluation Case Study: A model (M1) achieves 99% accuracy on the training set but only 30% accuracy on the testing set. What is happening to this model?",
+      "options": {},
+      "answer_key": "Overfitting; the model has memorized the training data but failed to generalize.",
+      "checklist": [
+        {
+          "point": "Identifies overfitting: the model memorised the training data and fails to generalise to new data. Gap explained without naming overfitting, or only 'low accuracy / needs more data' = partly",
+          "marks": 2.0
+        }
+      ],
+      "rubric_note": "Full marks for overfitting / the model memorised the training data and fails on new data. 1.5 if the train/test gap is clearly explained as a problem without naming overfitting; 1 if it only says the accuracy is low / more data is needed.",
+      "max_marks": 2.0
+    },
+    "23": {
+      "question_no": 23,
+      "qtype": "short",
+      "question": "What is Regression Analysis?",
+      "options": {},
+      "answer_key": "A statistical process for estimating the relationships between a dependent variable and one or more independent variables.",
+      "checklist": [
+        {
+          "point": "Relates a dependent variable to one or more independent variables",
+          "marks": 1.0
+        },
+        {
+          "point": "Estimates / predicts a (continuous) value or the relationship between them",
+          "marks": 1.0
+        }
+      ],
+      "rubric_note": "Must relate a dependent variable to one or more independent variables (1 mark) and estimation/prediction of a continuous value (1 mark).",
+      "max_marks": 2.0
+    },
+    "24": {
+      "question_no": 24,
+      "qtype": "short",
+      "question": "List and elucidate two major challenges in Machine Learning.",
+      "options": {},
+      "answer_key": "Data quality/missing values, overfitting/underfitting, data collection, or time consumption.",
+      "checklist": [
+        {
+          "point": "First valid challenge with a short explanation (data quality/missing values, insufficient data, overfitting/underfitting, time/compute cost)",
+          "marks": 1.0
+        },
+        {
+          "point": "Second, different valid challenge with a short explanation",
+          "marks": 1.0
+        }
+      ],
+      "rubric_note": "Two challenges, 1 mark each (e.g. data quality/missing values, insufficient data, overfitting/underfitting, time/compute cost). Each needs a short explanation.",
+      "max_marks": 2.0
+    },
+    "25": {
+      "question_no": 25,
+      "qtype": "short",
+      "question": "List any two major real-world applications of Data Science.",
+      "options": {},
+      "answer_key": "Healthcare/disease prediction, Finance/fraud detection, E-commerce recommendation systems.",
+      "checklist": [
+        {
+          "point": "First real-world application DOMAIN (e.g. healthcare, finance/fraud, e-commerce recommendation, transport). An algorithm name is not an application = no",
+          "marks": 1.0
+        },
+        {
+          "point": "Second, different application domain",
+          "marks": 1.0
+        }
+      ],
+      "rubric_note": "Two real-world APPLICATION DOMAINS, 1 mark each (e.g. healthcare, finance/fraud, e-commerce recommendation, transportation). Naming algorithms (e.g. linear regression) is NOT an application: 0 for those.",
+      "max_marks": 2.0
+    },
+    "26": {
+      "question_no": 26,
+      "qtype": "short",
+      "question": "Distinguish between Structured and Semi-structured data.",
+      "options": {},
+      "answer_key": "Structured is organized in rows/columns (SQL, Excel); Semi-structured has some markers but isn't in a grid (JSON, XML, HTML).",
+      "checklist": [
+        {
+          "point": "Structured data: organised in rows/columns or tables (e.g. SQL, CSV, Excel)",
+          "marks": 1.0
+        },
+        {
+          "point": "Semi-structured data: has tags/markers but no fixed grid (e.g. JSON, XML, HTML)",
+          "marks": 1.0
+        }
+      ],
+      "rubric_note": "1 mark for structured (rows/columns, e.g. SQL, CSV/Excel) and 1 mark for semi-structured (tags/markers, no fixed grid, e.g. JSON, XML, HTML).",
+      "max_marks": 2.0
+    },
+    "27": {
+      "question_no": 27,
+      "qtype": "short",
+      "question": "Describe methods used to detect and handle outliers in a dataset.",
+      "options": {},
+      "answer_key": "Detection: Z-score, IQR, Scatter plots, Box plots. Handling: Trimming, Capping, or Imputation.",
+      "checklist": [
+        {
+          "point": "An outlier DETECTION method (Z-score, IQR, box plot, scatter plot)",
+          "marks": 1.0
+        },
+        {
+          "point": "An outlier HANDLING method (trimming/removal, capping, imputation, transformation)",
+          "marks": 1.0
+        }
+      ],
+      "rubric_note": "1 mark for a detection method (Z-score, IQR, box plot, scatter plot) and 1 mark for a handling method (trimming/removal, capping, imputation, transformation).",
+      "max_marks": 2.0
+    },
+    "28": {
+      "question_no": 28,
+      "qtype": "short",
+      "question": "What is Data Pre-processing?",
+      "options": {},
+      "answer_key": "The steps taken to clean and transform raw data into a format suitable for a machine learning model.",
+      "checklist": [
+        {
+          "point": "Preparing raw data for modelling: cleaning (missing/incorrect values) and/or transforming it. One clear aspect is enough; very vague = partly",
+          "marks": 2.0
+        }
+      ],
+      "rubric_note": "Full marks for preparing raw data for modelling: cleaning (missing/incorrect values) and/or transforming it. One clear aspect is enough for full marks; 1 mark if very vague.",
+      "max_marks": 2.0
+    },
+    "29": {
+      "question_no": 29,
+      "qtype": "short",
+      "question": "Why is Data Normalization required for the K-Nearest Neighbors (K-NN) algorithm?",
+      "options": {},
+      "answer_key": "K-NN is distance-based; features with larger scales will dominate the distance calculation if not normalized.",
+      "checklist": [
+        {
+          "point": "K-NN is distance-based, so features with larger scales dominate the distance unless normalised. Only 'to scale the data' without the distance reason = partly",
+          "marks": 2.0
+        }
+      ],
+      "rubric_note": "K-NN uses distances; features with larger scales dominate the distance unless normalised. 1 mark if only 'to scale the data' without the distance reason.",
+      "max_marks": 2.0
+    },
+    "30": {
+      "question_no": 30,
+      "qtype": "short",
+      "question": "How are continuous attributes discretized? Give an example.",
+      "options": {},
+      "answer_key": "By grouping values into bins or intervals, e.g., turning ages 1-100 into 'Child,' 'Adult,' 'Senior.'",
+      "checklist": [
+        {
+          "point": "Idea of grouping continuous values into bins / intervals",
+          "marks": 1.0
+        },
+        {
+          "point": "A valid example (e.g. ages -> child/adult/senior, 1-10, 11-20)",
+          "marks": 1.0
+        }
+      ],
+      "rubric_note": "1 mark for binning/intervals idea and 1 mark for a valid example (e.g. ages -> child/adult/senior, 1-10, 11-20).",
+      "max_marks": 2.0
+    },
+    "31": {
+      "question_no": 31,
+      "qtype": "short",
+      "question": "What does the 'K' represent in the K-Means clustering algorithm?",
+      "options": {},
+      "answer_key": "The predefined number of clusters or groups the data will be divided into.",
+      "checklist": [
+        {
+          "point": "K is the (predefined) NUMBER of clusters. 'K is the cluster(s)' without 'number' = partly",
+          "marks": 2.0
+        }
+      ],
+      "rubric_note": "K = the (predefined) number of clusters: full marks. 1 mark if it says K is 'the cluster(s)' without 'number'.",
+      "max_marks": 2.0
+    },
+    "32": {
+      "question_no": 32,
+      "qtype": "short",
+      "question": "Name three common Hyperparameters in Machine Learning algorithms.",
+      "options": {},
+      "answer_key": "K in K-NN, Learning Rate, Number of Estimators/Trees, Max Depth, or Batch Size.",
+      "checklist": [
+        {
+          "point": "Three valid hyperparameters (K in K-NN, learning rate, number of trees, max depth, batch size, epochs, C/gamma). Only 1-2 valid = partly",
+          "marks": 2.0
+        }
+      ],
+      "rubric_note": "Three valid hyperparameters (e.g. K in K-NN, learning rate, number of trees, max depth, batch size, epochs, C/gamma in SVM). 2 marks for 3 correct, 1 mark for 1-2 correct.",
+      "max_marks": 2.0
+    },
+    "33": {
+      "question_no": 33,
+      "qtype": "short",
+      "question": "Define Gradient Descent.",
+      "options": {},
+      "answer_key": "An optimization algorithm used to minimize the cost function by iteratively moving toward the steepest descent.",
+      "checklist": [
+        {
+          "point": "An (iterative) optimisation algorithm that minimises the cost/loss when training a model (steepest-descent detail not required). Unfinished sentence = no",
+          "marks": 2.0
+        }
+      ],
+      "rubric_note": "Full marks for an (iterative) optimisation algorithm used to train models / minimise the cost or loss. The steepest-descent detail is not required. 0 if unfinished (e.g. 'gradient descent is.').",
+      "max_marks": 2.0
+    },
+    "34": {
+      "question_no": 34,
+      "qtype": "short",
+      "question": "Classifier Comparison: Compare three SVM classifiers based on their margins and boundaries.",
+      "options": {},
+      "answer_key": "Discussion on maximizing the margin and ensuring no data points fall within the 'gutter' or margin.",
+      "checklist": [
+        {
+          "point": "Compares classifiers by margin width and whether points fall inside the margin; the best has the widest margin with no points inside. Partial comparison = partly",
+          "marks": 2.0
+        }
+      ],
+      "rubric_note": "Compares the classifiers by MARGIN width and whether points fall inside the margin ('gutter'); the best classifier has the widest margin with no points inside it. 1 mark if comparison is partial.",
+      "max_marks": 2.0
+    },
+    "35": {
+      "question_no": 35,
+      "qtype": "short",
+      "question": "Explain how the Radial Basis Function (RBF) Kernel works in SVM.",
+      "options": {},
+      "answer_key": "It transforms data into a higher-dimensional space to find a non-linear decision boundary.",
+      "checklist": [
+        {
+          "point": "RBF kernel uses distance/similarity between points, or maps data to a higher dimension to separate non-linear data. Vague but related to distance/classification = partly",
+          "marks": 2.0
+        }
+      ],
+      "rubric_note": "Full marks for the idea that the RBF kernel uses distance/similarity between points (to the margin/support vectors) or maps data to a higher dimension to separate non-linear data. 1-1.5 if the idea is vague but related to distance or classification.",
+      "max_marks": 2.0
+    }
+  }
+}

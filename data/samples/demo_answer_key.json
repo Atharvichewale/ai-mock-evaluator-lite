@@ -1,0 +1,51 @@
+{
+  "exam": "demo_answer_key",
+  "default_rubric": "Full marks when the key idea of the answer key is present and correct in any wording, even if short or missing secondary details. Partial credit when relevant but incomplete or vague. Zero only for blank, irrelevant or wrong answers. Ignore spelling and grammar.",
+  "questions": {
+    "1": {
+      "question_no": 1,
+      "qtype": "short",
+      "question": "What is photosynthesis?",
+      "options": {},
+      "answer_key": "Photosynthesis is the process by which green plants use sunlight, water and carbon dioxide, with the help of chlorophyll, to make glucose (food) and release oxygen.",
+      "checklist": [
+        {
+          "point": "Key idea of the model answer: Photosynthesis is the process by which green plants use sunlight, water and carbon dioxide, with the help of chlorophyll, to make glucose (food) and release oxygen.",
+          "marks": 2.0
+        }
+      ],
+      "rubric_note": "",
+      "max_marks": 2.0
+    },
+    "2": {
+      "question_no": 2,
+      "qtype": "short",
+      "question": "State Newton's first law of motion.",
+      "options": {},
+      "answer_key": "An object remains at rest or continues to move in a straight line with uniform speed unless an external force acts on it.",
+      "checklist": [
+        {
+          "point": "Key idea of the model answer: An object remains at rest or continues to move in a straight line with uniform speed unless an external force acts on it.",
+          "marks": 2.0
+        }
+      ],
+      "rubric_note": "",
+      "max_marks": 2.0
+    },
+    "3": {
+      "question_no": 3,
+      "qtype": "short",
+      "question": "What is the capital of France?",
+      "options": {},
+      "answer_key": "Paris",
+      "checklist": [
+        {
+          "point": "Key idea of the model answer: Paris",
+          "marks": 1.0
+        }
+      ],
+      "rubric_note": "",
+      "max_marks": 1.0
+    }
+  }
+}

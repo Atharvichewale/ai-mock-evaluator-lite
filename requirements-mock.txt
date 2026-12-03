@@ -1,0 +1,17 @@
+# MOCK mode (laptop CPU, no model downloads) - also the base of requirements.txt.
+# Pinned to what resolved on Python 3.13 / Windows on 2026-12-03.
+#   pip install -r requirements-mock.txt
+pydantic==2.14.4
+PyYAML==6.0.4
+python-dotenv==1.2.4
+pillow==13.0.0
+pillow_heif==1.9.0            # HEIC/HEIF phone photos
+opencv-python-headless==5.1.0.95
+pymupdf==2.2
+numpy==2.5.5
+pandas==3.1.2
+ImageHash==4.3.2              # perceptual-hash duplicates (BSD-2)
+rank-bm25==0.2.2              # in-memory BM25 for chapter mode (Apache-2.0)
+psutil==7.2.2                 # peak RAM in the benchmark
+gradio==6.33.0
+pytest==9.2.0

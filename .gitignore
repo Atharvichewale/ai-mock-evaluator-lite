@@ -1,0 +1,46 @@
+# --- Privacy: raw dataset files contain real student names / institutional IDs ---
+data/Student_MCQ.csv
+data/Teacher_manual_marks_Anonymized.csv
+data/file.txt
+# Full PDF sets live in a private Kaggle Dataset ("mock-test-answer-sheets"), not in git
+data/Student_Pdf/
+data/Corrected_Pdf/
+# Chapter material is copyrighted (e.g. NCERT) - keep local; only the synthetic demo chapter is committed
+data/chapter/*
+!data/chapter/README.md
+!data/chapter/synthetic_*
+# Hand-labelled gold transcriptions: only the template and README are committed by default
+data/labels/*.json
+!data/labels/template.json
+
+# --- Models, caches, outputs ---
+models/
+*.gguf
+*.safetensors
+*.bin
+*.onnx
+cache/
+results/*
+!results/.gitkeep
+!results/summary.md
+!results/*.csv
+outputs/
+flagged/
+.gradio/
+
+# --- Env / Python ---
+.env
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+*.egg-info/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Claude Code: shared project settings are committed, personal ones are not
+.claude/settings.local.json

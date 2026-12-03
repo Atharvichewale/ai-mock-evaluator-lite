@@ -1,0 +1,18 @@
+# REAL mode on CPU (production server / Kaggle CPU session). Python 3.10-3.12 recommended:
+# llama-cpp-python's prebuilt CPU wheels come from its own index (PyPI has only the source package).
+#   pip install -r requirements.txt --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
+# Pins checked 2026-12-03 against PyPI; transformers/torch minimums are re-verified in the Kaggle run (step 9).
+-r requirements-mock.txt
+
+# Stage 1: OCR (Apache-2.0)
+paddlepaddle==3.3.1
+paddleocr==3.8.0
+
+# TrOCR + AI-image detector (CPU). Install the CPU build of torch on servers:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+torch>=2.4
+transformers>=4.46
+huggingface_hub>=0.26
+
+# Stage 2: grader (and optional VLM) as 4-bit GGUF on CPU (MIT)
+llama-cpp-python==0.3.38

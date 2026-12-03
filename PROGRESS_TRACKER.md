@@ -11,8 +11,8 @@ production, open-source models only, no vector database. Newest entries first.
 | 1 | Scaffold, config.yaml, MOCK mode, data prep, answer-key JSON with checklist rubric | **Done** (2026-12-03) |
 | 2 | `src/transcribe.py`: PaddleOCR → TrOCR on low-confidence lines → optional VLM; cache by image hash; `src/llm.py` backends | **Done** (2026-12-03) |
 | 3 | `src/context.py`: key mode + chapter mode (BM25), synthetic chapter | **Done** (2026-12-03) |
-| 4 | `src/grade.py`: MCQ string match, one llama.cpp call per sheet, JSON schema, escalation | Next |
-| 5 | `src/integrity.py`: EXIF, pHash duplicates, AI-image detector, OCR consistency (flags only) | |
+| 4 | `src/grade.py`: MCQ string match, one llama.cpp call per sheet, JSON schema, escalation | **Done** (2026-12-03) |
+| 5 | `src/integrity.py`: EXIF, pHash duplicates, AI-image detector, OCR consistency (flags only) | Next |
 | 6 | `src/annotate.py`, `src/pipeline.py`, `app.py` (Gradio) | |
 | 7 | Tests (MOCK mode) | Ongoing per step |
 | 8 | `scripts/benchmark.py` + `data/labels/` template | |
@@ -41,6 +41,28 @@ production, open-source models only, no vector database. Newest entries first.
   backend (`llm.backend: llama_cpp`) where a wheel exists.
 
 ## Log
+
+### Step 4 (2026-12-03)
+- `src/grade.py`. **MCQ:** letter string match, no model call. **Short answers:** one call per sheet (up to
+  `grader.batch_size` = 16 answers), temperature 0. The JSON schema is built per call: one property per
+  question whose `checks` array has exactly that question's checklist length (enum yes / partly / no), so the
+  model cannot skip or invent points; code computes marks (partly = half). Feedback clipped in code: mistakes
+  <= 12 words (max 3), summary <= 20, teacher comment <= 25 with one content tip, plus one overall comment.
+- Prompt (`prompts/grade_system.txt`): exam material (questions, keys, checklists, comment-only chapter notes)
+  first, student answers last, so every sheet of the same exam shares the prompt prefix (`cache_prompt`).
+  The default one-point checklist no longer repeats the model answer; comment notes are the top chunk, <= 60 words.
+- **Escalation:** confidence < 0.6 or an invalid reply -> the same items once more with `escalate_profile`
+  (Qwen3.5-4B); still low -> `needs_review`. Also flagged: OCR confidence < 0.5 (handwriting hard to read),
+  questions without key or chapter material (`manual_review`, never model-graded). Unattempted answers cost no
+  call. Sheet summary is deterministic (no call).
+- **Measured on the laptop** (Qwen3-1.7B Q4_K_M via `llama-server`, 4 threads, real OCR text of the sample):
+  marks Q1 2/2, Q2 2/2, Q3 0/1 ("Pune" vs "Paris") = 4/5 as expected; identical output across two runs;
+  27-70 s per call for 3 answers (laptop variance). First prompt: Q3 confidence 0.00 (the model rated the
+  answer, not its verdict) and comments about spelling; after clarifying the prompt: 0.50 and content tips
+  ("Add the concept of inertia", from the chapter note). Self-reported confidence of the 1.7B is coarse
+  (0.8 / 0.5): calibration and the escalation threshold are checked in the benchmark (step 8).
+- Tests: 91 passing (fake LLMs: one call per sheet, schema lengths, escalation, invalid output, review flags,
+  prompt prefix identical across sheets).
 
 ### Step 3 (2026-12-03)
 - `src/context.py`, no database. **Key mode:** only the question's own entry (model answer, checklist, marking

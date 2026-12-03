@@ -45,6 +45,8 @@ TEXT_EXTS = {".txt", ".md"}
 CHAPTER_VERSION = 1  # bump when chunking changes
 MIN_TEXT_CHARS = 40  # a PDF page with less text than this is treated as scanned and OCR'd
 SUMMARY_PROMPT_FILE = "summarise_context.txt"
+DEFAULT_POINT_PREFIX = "Key idea of the model answer:"  # the one-item checklist QuestionKey builds from a key
+COMMENT_NOTE_WORDS = 60  # key+chapter mode: the top chunk, clipped, is enough for an improvement tip
 
 STOPWORDS = frozenset("""
 a an the and or of to in on for with by as at from into is are was were be been being it its this that these
@@ -284,8 +286,10 @@ class QuestionContext(BaseModel):
         """The text the marks are decided against (key entry, or chapter excerpts in chapter mode)."""
         if self.marks_from == "key":
             parts = [f"Model answer: {self.answer_key}"] if self.answer_key else []
-            parts.append("Checklist: " + "; ".join(f"({i}) {c.point} [{c.marks:g}]"
-                                                   for i, c in enumerate(self.checklist, 1)))
+            points = ["the key idea of the model answer" if c.point.startswith(DEFAULT_POINT_PREFIX) else c.point
+                      for c in self.checklist]  # do not repeat the model answer (prompt tokens)
+            parts.append("Checklist: " + "; ".join(f"({i}) {p} [{c.marks:g}]"
+                                                   for i, (p, c) in enumerate(zip(points, self.checklist), 1)))
             if self.rubric_note:
                 parts.append(f"Marking note: {self.rubric_note}")
             return "\n".join(parts)
@@ -297,7 +301,14 @@ class QuestionContext(BaseModel):
 
     def comment_material(self) -> str:
         """Chapter excerpts that may enrich the teacher comment (key+chapter mode only; never change marks)."""
-        return self.excerpts() if self.used == "key+chapter" else ""
+        if self.used != "key+chapter":
+            return ""
+        if self.summary:
+            return self.summary
+        top = self.chunks[0]
+        words = top.text.split()
+        return f"({top.source}, {top.section}) " + " ".join(words[:COMMENT_NOTE_WORDS]) + (
+            " ..." if len(words) > COMMENT_NOTE_WORDS else "")
 
     def label(self) -> str:
         """Short description for the app table / JSON report."""

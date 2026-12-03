@@ -9,8 +9,8 @@ production, open-source models only, no vector database. Newest entries first.
 | # | Step | State |
 |---|---|---|
 | 1 | Scaffold, config.yaml, MOCK mode, data prep, answer-key JSON with checklist rubric | **Done** (2026-12-03) |
-| 2 | `src/transcribe.py`: PaddleOCR → TrOCR on low-confidence lines → optional VLM; cache by image hash | Next |
-| 3 | `src/context.py`: key mode + chapter mode (BM25), synthetic chapter | |
+| 2 | `src/transcribe.py`: PaddleOCR → TrOCR on low-confidence lines → optional VLM; cache by image hash; `src/llm.py` backends | **Done** (2026-12-03) |
+| 3 | `src/context.py`: key mode + chapter mode (BM25), synthetic chapter | Next |
 | 4 | `src/grade.py`: MCQ string match, one llama.cpp call per sheet, JSON schema, escalation | |
 | 5 | `src/integrity.py`: EXIF, pHash duplicates, AI-image detector, OCR consistency (flags only) | |
 | 6 | `src/annotate.py`, `src/pipeline.py`, `app.py` (Gradio) | |
@@ -24,7 +24,7 @@ production, open-source models only, no vector database. Newest entries first.
 
 - **Production: CPU only.** PaddleOCR (PP-OCRv5 mobile) + TrOCR (`microsoft/trocr-base-handwritten`, MIT) on
   low-confidence handwritten lines. VLM fallback (Qwen3.5-2B GGUF, Apache-2.0) optional, off by default.
-- **Graders compared** (4-bit GGUF, llama-cpp-python, temperature 0, JSON schema): Qwen3-1.7B,
+- **Graders compared** (4-bit GGUF via llama.cpp, temperature 0, JSON schema): Qwen3-1.7B,
   Qwen3-4B-Instruct-2507, Qwen3.5-2B, Qwen3.5-4B (all Apache-2.0); Phi-4-mini (MIT) if time allows. First
   comparison with `--limit 4`. Gemma 3 excluded (Gemma Terms of Use, not OSI open source).
 - **Context:** key decides marks when present; chapter chunks (BM25 top-k) grade when only chapter material
@@ -35,8 +35,45 @@ production, open-source models only, no vector database. Newest entries first.
 - **Feedback length:** mistakes short (<= 12 words); teacher comment up to ~25 words with one concrete
   improvement tip.
 - **Volume default:** 5,000 sheets/month (~170/day), configurable.
+- **Model runtime (2026-12-03):** Kaggle is Python 3.13, so the default backend is the prebuilt llama.cpp
+  `llama-server` binary (pinned build `b12952`; GitHub "latest" carries no binaries), called over its
+  OpenAI-compatible HTTP API with JSON-schema constrained output. llama-cpp-python stays an optional in-process
+  backend (`llm.backend: llama_cpp`) where a wheel exists.
 
 ## Log
+
+### Step 2 (2026-12-03)
+- **Stage 1** (`src/transcribe.py`, `src/ocr.py`, `src/recognizers.py`, `src/geometry.py`, `src/cache.py`):
+  preprocess (ported) → PaddleOCR PP-OCRv5 mobile det + rec at `ocr.max_side` 2000 px → TrOCR on lines below
+  0.80 → optional VLM on lines still below 0.50 (off). Per-page JSON (question_no, text, bbox, segment quads,
+  confidence, source, original OCR reading), cached by raw-pixel SHA-256 + a fingerprint of the reading settings.
+- **Question assignment:** an unseen expected number starts a question; numbered points inside an answer stay
+  in it; unnumbered lines continue across pages. New: a line that copies an unstarted question's text starts
+  it even when the (circled) number is misread, and the copied question text is left out of the answer.
+- **`src/llm.py`:** `ServerLLM` (starts/stops `llama-server`, or uses `LLAMA_SERVER_URL`), `LlamaCppLLM`,
+  `MockLLM`; `generate_json` validates with Pydantic and retries with the error. `scripts/download_models.py
+  --server` fetches the binary for the OS (zip/tar with path checks). `cache_prompt` configurable.
+- **Measured on the laptop** (i5-1135G7, 4 cores / 8 threads, 7.7 GB RAM, Windows, Python 3.13):
+  - `llama-server` b12952 + Qwen3-1.7B Q4_K_M: server start 6.3 s; ~12-13 s per call for 2 short answers;
+    schema enforced, no `<think>` output. Quality with a crude prompt was poor (prompt + per-question schema
+    are step 4). Repeated calls at temperature 0 gave identical output with `cache_prompt` on and off.
+  - Real Stage 1 on `data/samples/Student_answer.pdf` (1 phone-photo page, 11 handwritten lines):
+    **OCR 11.6 s/page** (det + rec, oneDNN off), preprocess 2.4 s, TrOCR 0 s (no line below 0.80);
+    cached re-run 1.9 s (preprocess only). Model load ~40 s cold. Peak RSS 1.5-2.0 GB.
+    Line confidence 0.80-0.97 (mean answer confidence 0.85-0.97). **CER 5.0 %** (17/337 characters, against a
+    hand transcription of the page). All 3 answers assigned to the right question.
+  - TrOCR forced on all 11 lines: 8.2 s/line (4 threads); better than PaddleOCR on 2 lines, worse on the rest
+    -> keep it for low-confidence lines only. Cost per line is the reason the 0.80 threshold matters (benchmark).
+- **Fixes found by the real run:**
+  - Paddle 3.3 on Windows crashes in oneDNN (`ConvertPirAttribute2RuntimeAttribute not support`):
+    `ocr.enable_mkldnn: null` = auto (off on Windows, on for Linux; to confirm on Kaggle).
+  - Slanted handwritten lines: axis-aligned boxes of neighbouring lines overlap, so the old box-merge glued 2-3
+    lines into one crop (unreadable text such as "thabbbh lans"; TrOCR then hallucinated). Now each detector quad is perspective-cropped
+    and segments join only side by side on the same slope (`src/geometry.py`).
+  - `whiten_above: 215` (tuned on white dataset scans) lost a whole line on grey phone-photo paper (median 183):
+    now applied only when the paper is brighter than the threshold.
+  - OpenCV 5 `HoughLinesP` returns (N, 4): deskew fixed with `reshape(-1, 4)`.
+- Tests: 73 passing (MOCK mode), incl. a fake `llama-server` HTTP test, slanted-line grouping, question echo.
 
 ### Step 1 (2026-12-03)
 - Scaffold: `config.yaml` (every model + threshold, 5 grader profiles with model-card links and licences),

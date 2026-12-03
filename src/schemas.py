@@ -40,6 +40,100 @@ class BBox(BaseModel):
                    x1=max(b.x1 for b in boxes), y1=max(b.y1 for b in boxes))
 
 
+# --------------------------------------------------- Stage 1: transcription
+LineSource = Literal["ocr", "trocr", "vlm", "mock"]
+
+
+class Line(BaseModel):
+    """One text line on a page, as read in Stage 1.
+
+    `text`/`confidence`/`source` are the final reading; `ocr_text`/`ocr_confidence` keep what PaddleOCR read
+    first, so a re-read by TrOCR or the VLM stays auditable.
+    """
+
+    model_config = ConfigDict(extra="ignore")
+
+    text: str = ""
+    bbox: BBox
+    confidence: float = Field(default=0.0, ge=0.0, le=1.0)
+    source: LineSource = "ocr"
+    ocr_text: str = ""
+    ocr_confidence: float = Field(default=0.0, ge=0.0, le=1.0)
+    polys: list[list[list[int]]] = Field(default_factory=list)  # detector quads of the line's segments (page px)
+    question_no: int | None = None  # set by question assignment (Stage 1, after reading)
+    echo_words: int = 0             # leading words (after the number) that copy the question text: not answer
+
+    @property
+    def question_echo(self) -> bool:
+        return self.echo_words > 0
+
+
+class PageReading(BaseModel):
+    """The cached, key-independent reading of one page image (cache/pages/<image_hash>.json)."""
+
+    image_hash: str
+    width: int
+    height: int
+    blank: bool = False
+    lines: list[Line] = Field(default_factory=list)
+    seconds: dict[str, float] = Field(default_factory=dict)  # ocr / trocr / vlm (VLM timed separately)
+    reader: dict[str, str] = Field(default_factory=dict)      # models used (for the cache fingerprint / report)
+
+
+class AnswerSegment(BaseModel):
+    """Where (part of) an answer is written: a page and the union box of its lines there."""
+
+    page: int
+    bbox: BBox
+
+
+class StudentAnswer(BaseModel):
+    """A student's answer to one question, joined across lines and pages."""
+
+    question_no: int
+    text: str = ""
+    segments: list[AnswerSegment] = Field(default_factory=list)
+    confidence: float = 0.0            # length-weighted mean line confidence
+    min_confidence: float = 0.0
+    sources: list[LineSource] = Field(default_factory=list)
+    mcq_letter: str | None = None      # MCQ: letter read by the sequence-based MCQ reader (src/mcq.py)
+
+    @property
+    def attempted(self) -> bool:
+        return bool(self.text.strip() or self.mcq_letter)
+
+    @property
+    def page(self) -> int | None:
+        return self.segments[0].page if self.segments else None
+
+    @property
+    def bbox(self) -> BBox | None:
+        return self.segments[0].bbox if self.segments else None
+
+
+class PageTranscription(PageReading):
+    """A page reading with question numbers assigned (saved per page in the sheet's JSON)."""
+
+    page: int
+
+
+class SheetTranscription(BaseModel):
+    """Stage-1 output for one sheet: per-page lines (with question_no) + answers per question."""
+
+    sheet_name: str
+    pages: list[PageTranscription] = Field(default_factory=list)
+    answers: dict[int, StudentAnswer] = Field(default_factory=dict)
+    unassigned: list[str] = Field(default_factory=list)  # text before the first question number (header)
+    cache_hits: int = 0
+    seconds: dict[str, float] = Field(default_factory=dict)
+
+    def save(self, path: Path | str) -> Path:
+        p = Path(path)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(self.model_dump_json(indent=1), encoding="utf-8")
+        return p
+
+
 # ------------------------------------------------------------ answer key
 class ChecklistItem(BaseModel):
     """One gradable point of a rubric. The grader says yes / partly / no; code computes the marks."""

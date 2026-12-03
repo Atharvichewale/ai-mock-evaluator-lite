@@ -1,0 +1,5 @@
+The image is ONE line of a student's handwritten exam answer.
+Transcribe exactly what is written, word for word, keeping the student's spelling mistakes.
+Do not correct, complete or explain anything. Keep numbers, symbols and question numbers such as "21." as written.
+If the line cannot be read at all, return an empty text and "legible": false.
+Return JSON: {"text": "...", "legible": true}

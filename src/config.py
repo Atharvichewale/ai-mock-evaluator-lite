@@ -1,7 +1,8 @@
 """Configuration loading and logging setup.
 
 `config.yaml` is the single source of truth. A few environment variables override it so the
-same code runs on a laptop (MOCK_MODELS=1) and on a CPU server / Kaggle without edits.
+same code runs on a laptop (MOCK_MODELS=1) and on a CPU server / Kaggle without edits:
+MOCK_MODELS, GRADER_PROFILE, DATA_PDF_DIR, CACHE_DIR, LLM_BACKEND, LLAMA_SERVER_URL, LLAMA_SERVER_BIN, LOG_LEVEL.
 """
 
 from __future__ import annotations
@@ -109,6 +110,7 @@ class OcrConfig(BaseModel):
     whiten_above: int | None = 215
     max_side: int = 2000
     low_confidence: float = 0.80
+    enable_mkldnn: bool | None = None
 
 
 class TrocrConfig(BaseModel):
@@ -129,6 +131,26 @@ class VlmConfig(BaseModel):
     max_crop_pixels: int = 400_000
     n_threads: int | None = None
     max_new_tokens: int = 96
+
+
+# ------------------------------------------------------------ model runtime
+class ServerConfig(BaseModel):
+    release: str = "b12952"
+    binary: str | None = None
+    url: str | None = None
+    host: str = "127.0.0.1"
+    port: int = 0
+    parallel: int = 1
+    cache_prompt: bool = True
+    startup_timeout: float = 300
+    request_timeout: float = 900
+    extra_args: list[str] = Field(default_factory=list)
+
+
+class LlmConfig(BaseModel):
+    backend: Literal["server", "llama_cpp"] = "server"
+    auto_download: bool = True
+    server: ServerConfig = Field(default_factory=ServerConfig)
 
 
 # ------------------------------------------------------------------ context
@@ -202,6 +224,7 @@ class Settings(BaseModel):
     ocr: OcrConfig = Field(default_factory=OcrConfig)
     trocr: TrocrConfig = Field(default_factory=TrocrConfig)
     vlm: VlmConfig = Field(default_factory=VlmConfig)
+    llm: LlmConfig = Field(default_factory=LlmConfig)
     context: ContextConfig = Field(default_factory=ContextConfig)
     grader: GraderConfig = Field(default_factory=GraderConfig)
     mcq: McqConfig = Field(default_factory=McqConfig)
@@ -253,6 +276,11 @@ def load_settings(config_path: Path | str | None = None) -> Settings:
         settings.paths.pdf_dir = Path(pdf_dir)
     if cache_dir := os.getenv("CACHE_DIR", "").strip():
         settings.paths.cache_dir = Path(cache_dir)
+    if backend := os.getenv("LLM_BACKEND", "").strip():
+        settings.llm.backend = backend  # type: ignore[assignment] - validated below
+        LlmConfig.model_validate(settings.llm.model_dump())
+    if url := os.getenv("LLAMA_SERVER_URL", "").strip():
+        settings.llm.server.url = url
 
     for name in filter(None, (settings.grader.profile, settings.grader.escalate_profile)):
         settings.grader.get_profile(name)  # fail fast on a typo

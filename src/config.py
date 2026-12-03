@@ -159,6 +159,7 @@ class ContextConfig(BaseModel):
     chunk_words: int = 120
     chunk_overlap: int = 30
     min_bm25_score: float = 0.5
+    min_relative_score: float = 0.5
     summarise: bool = False
     summary_max_words: int = 80
 

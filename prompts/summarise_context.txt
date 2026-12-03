@@ -1,0 +1,11 @@
+You condense textbook excerpts for an exam grader.
+
+Question: {question}
+
+Excerpts:
+{excerpts}
+
+Write the facts from the excerpts that answer the question, in at most {max_words} words of plain sentences.
+Use only the excerpts: do not add outside knowledge. If the excerpts do not answer the question, return an
+empty summary.
+Return JSON: {{"summary": "..."}}

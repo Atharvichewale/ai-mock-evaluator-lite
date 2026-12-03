@@ -10,8 +10,8 @@ production, open-source models only, no vector database. Newest entries first.
 |---|---|---|
 | 1 | Scaffold, config.yaml, MOCK mode, data prep, answer-key JSON with checklist rubric | **Done** (2026-12-03) |
 | 2 | `src/transcribe.py`: PaddleOCR → TrOCR on low-confidence lines → optional VLM; cache by image hash; `src/llm.py` backends | **Done** (2026-12-03) |
-| 3 | `src/context.py`: key mode + chapter mode (BM25), synthetic chapter | Next |
-| 4 | `src/grade.py`: MCQ string match, one llama.cpp call per sheet, JSON schema, escalation | |
+| 3 | `src/context.py`: key mode + chapter mode (BM25), synthetic chapter | **Done** (2026-12-03) |
+| 4 | `src/grade.py`: MCQ string match, one llama.cpp call per sheet, JSON schema, escalation | Next |
 | 5 | `src/integrity.py`: EXIF, pHash duplicates, AI-image detector, OCR consistency (flags only) | |
 | 6 | `src/annotate.py`, `src/pipeline.py`, `app.py` (Gradio) | |
 | 7 | Tests (MOCK mode) | Ongoing per step |
@@ -41,6 +41,24 @@ production, open-source models only, no vector database. Newest entries first.
   backend (`llm.backend: llama_cpp`) where a wheel exists.
 
 ## Log
+
+### Step 3 (2026-12-03)
+- `src/context.py`, no database. **Key mode:** only the question's own entry (model answer, checklist, marking
+  note). **Chapter mode:** each chapter file (PDF text layer; scanned pages and images through the Stage-1 OCR;
+  `.md`/`.txt`) is chunked once (120 words, 30 overlap, per section/page) into JSON cached by file hash
+  (`cache/chapters/`); in-memory BM25 (`rank_bm25`) returns the top 3 chunks above an absolute (0.5) and a
+  relative (0.5 x best) score floor. Optional summarisation by the grader model (`context.summarise`, off).
+- **Precedence** (per question, stored as `used` + `marks_from` and shown as a label): key + chunks ->
+  `key+chapter` (key decides marks, chunks only for the teacher comment); key only -> `key`; chunks only ->
+  `chapter` (generic 2-point checklist: core idea + supporting detail, judged only against the excerpts);
+  neither -> `none` (manual review). MCQs always use the key letter.
+- The retrieval query is the question (+ model answer when keyed), never the student's answer.
+- Synthetic chapters: `data/chapter/synthetic_science.md` (demo) and `synthetic_data_science.md` (placeholder
+  notes for dataset Q21-35, until real notes are added).
+- **Measured:** BM25 top-1 is the intended section for 15/15 dataset short-answer questions (chapter-only mode);
+  the demo's Q3 (capital of France) correctly finds no chapter material. Scanned chapter page: OCR'd once
+  (21.7 s on the laptop incl. model load), cache hit afterwards.
+- Tests: 81 passing.
 
 ### Step 2 (2026-12-03)
 - **Stage 1** (`src/transcribe.py`, `src/ocr.py`, `src/recognizers.py`, `src/geometry.py`, `src/cache.py`):

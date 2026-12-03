@@ -122,6 +122,7 @@ context:
   chunk_words: 120
   chunk_overlap: 30
   min_bm25_score: 0.5           # chunks scoring below this are dropped ("no relevant material")
+  min_relative_score: 0.5       # ... and chunks below this share of the best chunk's score (less prompt noise)
   summarise: false              # true -> grader model condenses the top-k chunks first ("LLM 1")
   summary_max_words: 80
 

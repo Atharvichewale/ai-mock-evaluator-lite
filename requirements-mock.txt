@@ -4,8 +4,8 @@
 pydantic==2.14.4
 PyYAML==6.0.4
 python-dotenv==1.2.4
-pillow==13.0.0
-pillow_heif==1.9.0            # HEIC/HEIF phone photos
+pillow>=11.1,<13            # gradio 6.30 (Kaggle preinstall) needs <13; pillow-heif 1.8 needs >=11.1
+pillow_heif==1.8.0            # HEIC/HEIF phone photos (1.9.0 requires pillow>=13)
 opencv-python-headless==5.1.0.95
 pymupdf==2.2
 numpy==2.5.5

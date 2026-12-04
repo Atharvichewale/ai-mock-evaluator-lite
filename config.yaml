@@ -42,24 +42,29 @@ preprocess:
 integrity:
   enabled: true
   auto_reject: false            # never changed: integrity only flags for human review
-  review_score: 0.5             # combined score >= this -> "needs human review"
-  exif:
+  review_score: 0.5             # combined score (noisy-OR of weight x strength per check) >= this -> "needs human review"
+  exif:                         # EXIF of images / document info of PDFs
     enabled: true               # missing EXIF is normal for scans/PDFs -> informational, low weight
-    weight: 0.1
-  duplicates:
-    enabled: true
-    hash: phash                 # imagehash: phash | dhash | whash
-    hash_size: 16
-    max_distance: 18            # Hamming distance (of 256 bits) to count as a near-duplicate page
+    weight: 0.1                 # photo editor or no camera EXIF (info only)
+    generator_weight: 0.6       # metadata names an AI image generator -> review on its own
+  duplicates:                   # same page re-submitted (re-photo / re-scan / recompressed), within a sheet or
+    enabled: true               # across students of one exam. Whole-page hashes alone do not separate pages of
+    hash: phash                 # one printed template (measured), so: pHash pre-filter -> ORB + RANSAC check
+    hash_size: 8                # 64-bit pre-filter hash
+    prefilter_distance: 24      # Hamming distance to be a candidate (kept every re-capture in the control)
+    orb_features: 1000
+    orb_side: 1000              # px, long side of the page for ORB
+    min_features: 200           # pages with fewer keypoints (almost no ink) are not compared
+    min_inliers: 60             # matching points for "same page" (re-capture median 200; other students max 49)
     weight: 0.6
   ai_detector:
     backend: tamarillo          # tamarillo (Apache-2.0, default) | umm-maybe (optional) | none
     models:
       tamarillo: Tamarillo/ai-image-forensics-guard-tiny
       umm-maybe: umm-maybe/AI-image-detector
-    threshold: 0.8              # P(AI-generated) above this -> flag
+    threshold: 0.8              # calibrated P(AI-generated) at or above this -> flag (card: 1% val FPR at 0.72)
     max_side: 512               # CPU: classify a downscaled page
-    weight: 0.5
+    weight: 0.6                 # one flagged page -> review on its own
   ocr_consistency:
     enabled: true
     min_mean_confidence: 0.55   # mean OCR line confidence below this -> flag (unreadable / not handwriting)

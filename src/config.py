@@ -61,14 +61,19 @@ class PreprocessConfig(BaseModel):
 # ------------------------------------------------------------------ integrity
 class ExifCheck(BaseModel):
     enabled: bool = True
-    weight: float = 0.1
+    weight: float = 0.1             # photo editor / missing camera EXIF (informational)
+    generator_weight: float = 0.6   # metadata names an AI image generator
 
 
 class DuplicateCheck(BaseModel):
     enabled: bool = True
-    hash: Literal["phash", "dhash", "whash"] = "phash"
-    hash_size: int = 16
-    max_distance: int = 18
+    hash: Literal["phash", "dhash", "whash"] = "phash"   # pre-filter only (cheap, store-wide)
+    hash_size: int = 8
+    prefilter_distance: int = 24
+    orb_features: int = 1000
+    orb_side: int = 1000
+    min_features: int = 200
+    min_inliers: int = 60
     weight: float = 0.6
 
 
@@ -80,7 +85,7 @@ class AiDetectorCheck(BaseModel):
     })
     threshold: float = 0.8
     max_side: int = 512
-    weight: float = 0.5
+    weight: float = 0.6
 
 
 class OcrConsistencyCheck(BaseModel):

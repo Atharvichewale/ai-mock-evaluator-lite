@@ -17,10 +17,13 @@ For each question also write:
 - mistakes: up to 3 notes, each at most {mistake_words} words, on what is wrong or missing ([] if nothing)
 - summary: one sentence, at most {summary_words} words, on how good the answer is
 - teacher_comment: at most {comment_words} words to the student, including ONE concrete improvement tip
-  about the content (what to add or correct). Never mention spelling, grammar or handwriting.
+  about the content (what to add or correct).
+- Never mention spelling, grammar, handwriting, OCR or "errors in the text" in mistakes, summary or comments:
+  the student cannot see the OCR, only their own page.
 - confidence: 0 to 1, how certain you are that your verdicts are right. This is NOT the answer's quality:
   a clearly wrong answer marked "no" has high confidence. Use a low value only when the answer is unreadable,
   ambiguous, or you cannot tell whether it matches the checklist.
 
-Finally overall_comment: at most {comment_words} words to the student about the whole sheet, with one tip.
+Finally overall_comment: at most {comment_words} words to the student about the whole sheet, with one tip
+about the content (same rule: no spelling, handwriting or OCR).
 Reply with JSON only, in the given format.

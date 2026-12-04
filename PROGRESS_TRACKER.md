@@ -13,8 +13,8 @@ production, open-source models only, no vector database. Newest entries first.
 | 3 | `src/context.py`: key mode + chapter mode (BM25), synthetic chapter | **Done** (2026-12-03) |
 | 4 | `src/grade.py`: MCQ string match, one llama.cpp call per sheet, JSON schema, escalation | **Done** (2026-12-03) |
 | 5 | `src/integrity.py`: EXIF, near-duplicates, AI-image detector, OCR consistency (flags only) | **Done** (2026-12-04) |
-| 6 | `src/annotate.py`, `src/pipeline.py`, `app.py` (Gradio) | Next |
-| 6b | **Real grading smoke test on Kaggle CPU** (`llama-server`): Qwen3-1.7B and Qwen3-4B-Instruct, `--limit 2`, before the full benchmark | Planned |
+| 6 | `src/annotate.py`, `src/pipeline.py`, `app.py` (Gradio) | **Done** (2026-12-04) |
+| 6b | **Real grading smoke test on Kaggle CPU** (`llama-server`): Qwen3-1.7B and Qwen3-4B-Instruct, `--limit 2`, before the full benchmark | Next |
 | 7 | Tests (MOCK mode) | Ongoing per step |
 | 8 | `scripts/benchmark.py` + `data/labels/` template | |
 | 9 | Kaggle CPU notebook | |
@@ -42,6 +42,32 @@ production, open-source models only, no vector database. Newest entries first.
   backend (`llm.backend: llama_cpp`) where a wheel exists.
 
 ## Log
+
+### Step 6 (2026-12-04)
+- `src/annotate.py`: Pillow annotation in the old repo's style (side panel with marks + one short note,
+  bracket + tick / cross / "?" per answer, boxed total on page 1, integrity note in the header when the sheet
+  needs review). Boxes come from Stage 1 (`StudentAnswer.segments`, one union box per page). Blank pages are
+  skipped; a combined PNG is the last output.
+- `src/pipeline.py`: `Evaluator.evaluate(sheet, key, chapter_files, exam)` = transcribe -> integrity (per-exam
+  page store; flags never block grading) -> contexts -> grade -> annotate -> `<sheet>_report.json`
+  (`EvaluationReport`: score, grades, integrity, context used per question incl. chunks, transcription, seconds).
+  Exam id = key name + hash of the question texts. CLI: `python -m src.pipeline sheet.pdf --key k.json --chapter notes.md`.
+- `app.py` (Gradio 6.33; theme passed to `launch()`): sheet files, questions / answer key / max marks (typed, or
+  a .json / .txt / .pdf key), chapter files, optional exam id. Outputs: score, integrity flags, teacher comment
+  + "needs a teacher's check" list, per-question table (OCR answer, status, marks, checklist verdicts, context
+  used, summary, comment, mistakes, grader), annotated pages, downloads (JSON + combined PNG). Examples: demo
+  sheet + key + science notes, biology phone photo, dataset sheets. Queue of 1 (CPU-bound).
+- **Measured, real models on this laptop** (demo sheet, 3 short answers, key + synthetic science notes,
+  Qwen3-1.7B, escalation off): 4/5 (expected 4/5), integrity "no concerns" (P(AI) 0.12). Time 105 s:
+  transcribe 40 s (models loading included), integrity 1.9 s, grading 62 s, annotation 1.7 s. Peak RAM 2.15 GB
+  (process + llama-server). Annotation boxes checked visually: on the right answers.
+- Found in that run: comments mentioned "OCR errors" -> prompt now forbids mentioning spelling, handwriting or
+  OCR in every field. Q3 ("Pune" for the capital of France) got confidence 0.5 -> flagged "check": the small
+  model under-reports confidence on clear wrong answers; escalation to the 4B model is meant to catch it (6b).
+- App checked in MOCK mode through its HTTP API (`gradio_client`, `/evaluate`). MOCK quirk: uploads are copied
+  to a temp folder, so the sample's `.mock.json` fixture is not found and fake answers are made from the key.
+- Tests: `tests/test_pipeline.py` (6): annotation output + notes, end-to-end MOCK run + JSON report, re-upload is
+  not a duplicate, no key + no chapter -> manual review, app callback + input errors. 105 tests pass.
 
 ### Step 5 (2026-12-04)
 - `src/integrity.py`: four checks, flags only (`auto_rejected` is always False; `integrity.auto_reject: true` fails

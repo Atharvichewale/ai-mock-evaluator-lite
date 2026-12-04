@@ -12,8 +12,9 @@ production, open-source models only, no vector database. Newest entries first.
 | 2 | `src/transcribe.py`: PaddleOCR → TrOCR on low-confidence lines → optional VLM; cache by image hash; `src/llm.py` backends | **Done** (2026-12-03) |
 | 3 | `src/context.py`: key mode + chapter mode (BM25), synthetic chapter | **Done** (2026-12-03) |
 | 4 | `src/grade.py`: MCQ string match, one llama.cpp call per sheet, JSON schema, escalation | **Done** (2026-12-03) |
-| 5 | `src/integrity.py`: EXIF, pHash duplicates, AI-image detector, OCR consistency (flags only) | Next |
-| 6 | `src/annotate.py`, `src/pipeline.py`, `app.py` (Gradio) | |
+| 5 | `src/integrity.py`: EXIF, near-duplicates, AI-image detector, OCR consistency (flags only) | **Done** (2026-12-04) |
+| 6 | `src/annotate.py`, `src/pipeline.py`, `app.py` (Gradio) | Next |
+| 6b | **Real grading smoke test on Kaggle CPU** (`llama-server`): Qwen3-1.7B and Qwen3-4B-Instruct, `--limit 2`, before the full benchmark | Planned |
 | 7 | Tests (MOCK mode) | Ongoing per step |
 | 8 | `scripts/benchmark.py` + `data/labels/` template | |
 | 9 | Kaggle CPU notebook | |
@@ -41,6 +42,38 @@ production, open-source models only, no vector database. Newest entries first.
   backend (`llm.backend: llama_cpp`) where a wheel exists.
 
 ## Log
+
+### Step 5 (2026-12-04)
+- `src/integrity.py`: four checks, flags only (`auto_rejected` is always False; `integrity.auto_reject: true` fails
+  validation). Combined score = noisy-OR of weight x strength; >= 0.5 -> "needs human review".
+  - **Metadata:** an AI generator in EXIF / PNG text / PDF info -> review (weight 0.6); a photo editor or no
+    camera EXIF -> info only (scanner and annotation tools such as Acrobat and xournalpp are not flagged).
+  - **Near-duplicates:** first built as pHash 16x16 (256 bits, distance <= 18). The positive control showed it
+    does not work on these sheets: **0/186** re-captured pages detected. A sweep of pHash / dHash / wHash / aHash at
+    64 and 256 bits (12 sheets, 44 pages) found no whole-page hash that separates "same page re-captured" from
+    "different student": all sheets share one printed template. Replaced by **ORB keypoints + RANSAC
+    homography** (>= 60 matching points; 1000 features at 1000 px, ~5 ms per pair) with a 64-bit pHash
+    pre-filter (distance <= 24) for the per-exam store (`cache/integrity/<exam>/`: index.json + one .npz per
+    page, ~40 KB; no database). Pages with < 200 keypoints (almost no ink) are not compared.
+  - **AI-image detector:** `Tamarillo/ai-image-forensics-guard-tiny`: card and metadata verified Apache-2.0,
+    plain `Dinov2ForImageClassification` (no remote code), labels 0 = artificial / 1 = human, temperature
+    T = 1.3757 from `calibration.json`; threshold 0.8 on the calibrated P(artificial).
+  - **OCR consistency:** length-weighted mean line confidence < 0.55, or < 20 % of expected answers found.
+- **Measured on the laptop** (`scripts/integrity_fpr.py`, results/integrity_fpr.csv):
+  - **False positives: 0/51 sheets** (50 dataset sheets + the public sample, 201 pages; metadata + duplicates +
+    AI detector). P(AI) per sheet (max page): median 0.33, p95 0.60, max 0.64 -> margin 0.16 to the 0.8 threshold.
+  - With the OCR-consistency check (Stage 1 run): 0/3 on Student_1, Student_2 and the sample (266 s for 9 pages).
+  - **Duplicate positive control: 176/181** re-captured pages detected (1.5 deg, 2 % crop, 90 % scale, brighter,
+    JPEG 60); matching points median 202. Misses are pages with very little ink. Teacher-annotated copies match
+    their own sheet on 176/180 pages (median 393 points).
+  - Margin: across all 16,035 page pairs of different students, ORB alone gives >= 60 points for 3 pairs (66-93,
+    all involving Student_17 page 4); none passes the pHash pre-filter (distance 30-36), so 0 flags. The
+    pre-filter is part of the decision, not only a speed-up: re-check this margin on new exams.
+  - Time: ~29 s per sheet for the 50-sheet run incl. preprocessing and the positive controls (~1500 s total).
+- Kaggle notebook: new cell 9 runs the same script on all 50 sheets with `--ocr` (OCR consistency on every sheet;
+  the page cache is reused by the benchmark).
+- Tests: 99 passing.
+
 
 ### Step 4 (2026-12-03)
 - `src/grade.py`. **MCQ:** letter string match, no model call. **Short answers:** one call per sheet (up to

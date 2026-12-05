@@ -14,12 +14,12 @@ production, open-source models only, no vector database. Newest entries first.
 | 4 | `src/grade.py`: MCQ string match, one llama.cpp call per sheet, JSON schema, escalation | **Done** (2026-12-03) |
 | 5 | `src/integrity.py`: EXIF, near-duplicates, AI-image detector, OCR consistency (flags only) | **Done** (2026-12-04) |
 | 6 | `src/annotate.py`, `src/pipeline.py`, `app.py` (Gradio) | **Done** (2026-12-04) |
-| 6b | **Real grading smoke test on Kaggle CPU** (`llama-server`): Qwen3-1.7B and Qwen3-4B-Instruct, `--limit 2`, before the full benchmark | Next |
+| 6b | **Real grading smoke test on Kaggle CPU** (`llama-server`): Qwen3-1.7B and Qwen3-4B-Instruct; choose the default grader | **Waiting for Kaggle results** (default stays `qwen3-4b-instruct` until then) |
 | 7 | Tests (MOCK mode) | Ongoing per step |
-| 8 | `scripts/benchmark.py` + `data/labels/` template | |
-| 9 | Kaggle CPU notebook | |
-| 10 | `scripts/estimate_cost.py` + `docs/DEPLOYMENT.md` | |
-| 11 | README (Mermaid diagram, decisions, risks, results) | |
+| 8 | `scripts/benchmark.py` + `data/labels/` template (labels optional) | **Done** (2026-12-05) |
+| 9 | Kaggle CPU notebook (benchmark + cost cells) | **Done** (2026-12-05); Kaggle run pending |
+| 10 | `scripts/estimate_cost.py`, `scripts/run_batch.py`, `docs/DEPLOYMENT.md` | **Done** (2026-12-05) |
+| 11 | README (Mermaid diagram, decisions, risks, results) + `scripts/update_docs.py` | **Done** (2026-12-05); screenshots pending |
 
 ## Decisions (agreed 2026-12-03)
 
@@ -42,6 +42,26 @@ production, open-source models only, no vector database. Newest entries first.
   backend (`llm.backend: llama_cpp`) where a wheel exists.
 
 ## Log
+
+### Steps 8-11 (2026-12-05)
+- **Laptop benchmark (real models, stand-in for Kaggle)**: 4-core / 8-thread, 8 GB laptop, Student_1-4,
+  `qwen3-1.7b`, escalation off (`results/laptop/`):
+  - MCQ letters read 43.8% (35/80; per sheet 17, 8, 3, 7 of 20). Old GPU version: 97.5%. **Biggest gap.**
+  - Short answers: MAE 0.70 /2, within ±1 76.7%, exact 51.7%; 7 questions to review (all on Student_3).
+  - Sheet totals: MAE 12 /50 (predicted 28/15/7/18 vs teacher 33/23/24/36), mostly from misread MCQs.
+  - Speed: Stage 1 154.9 s + integrity 3.6 s + grading 384.6 s = **543 s/sheet**. Grading includes the
+    first sheet's cold start (787 s; later sheets 143-310 s, the exam prefix is cached). Peak RAM 2.07 GB.
+  - Cost at this speed: 759 server-hours/month for 5,000 sheets: more than one server-month; must be re-run
+    on the 8 vCPU target (Kaggle) before deciding.
+- **Detector drift found and fixed**: Tamarillo published revision 656e994 on 2026-12-05; it flagged Student_2
+  (P(AI) 0.92). The 50-sheet 0/51 result used 9f10e71 (Student_2 max 0.48, reproduced exactly). Revision now
+  pinned in `config.yaml` -> `integrity.ai_detector.revisions`.
+- Benchmark machine label now shows physical cores / threads / RAM (it said "8 vCPU" for the 4-core laptop).
+- `scripts/update_docs.py` fills the README results / cost and the DEPLOYMENT cost table from `benchmark.json`;
+  re-run after the Kaggle results are committed (`results/benchmark.json` then takes priority).
+- Known, left as is (owner's decision): paddlex 3.8.0 wants numpy<2.4 and PyYAML==6.0.2; we pin numpy 2.5.5 /
+  PyYAML 6.0.4 (pip warnings only).
+- Tests: 112 passing (MOCK mode).
 
 ### Step 6 (2026-12-04)
 - `src/annotate.py`: Pillow annotation in the old repo's style (side panel with marks + one short note,

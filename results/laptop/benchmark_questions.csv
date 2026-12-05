@@ -1,0 +1,141 @@
+profile,sheet,question_no,qtype,pred_marks,max_marks,status,needs_review,escalated,confidence,student_answer,teacher_marks,excluded,abs_err
+qwen3-1.7b,Student_1,1,mcq,1.0,1.0,correct,False,False,1.0,D,1.0,,0.0
+qwen3-1.7b,Student_1,2,mcq,1.0,1.0,correct,False,False,1.0,C,1.0,,0.0
+qwen3-1.7b,Student_1,3,mcq,0.0,1.0,incorrect,False,False,1.0,B,0.0,,0.0
+qwen3-1.7b,Student_1,4,mcq,0.0,1.0,incorrect,False,False,1.0,A S. B,0.0,,0.0
+qwen3-1.7b,Student_1,5,mcq,1.0,1.0,correct,False,False,1.0,S. B,1.0,,0.0
+qwen3-1.7b,Student_1,6,mcq,0.0,1.0,incorrect,False,False,1.0,B,0.0,,0.0
+qwen3-1.7b,Student_1,7,mcq,0.0,1.0,incorrect,False,False,1.0,B,0.0,,0.0
+qwen3-1.7b,Student_1,8,mcq,0.0,1.0,incorrect,False,False,1.0,D,0.0,,0.0
+qwen3-1.7b,Student_1,9,mcq,0.0,1.0,incorrect,False,False,1.0,t0. 1. B,0.0,,0.0
+qwen3-1.7b,Student_1,10,mcq,1.0,1.0,correct,False,False,1.0,B,0.0,,1.0
+qwen3-1.7b,Student_1,11,mcq,0.0,1.0,not_attempted,False,False,1.0,,1.0,,1.0
+qwen3-1.7b,Student_1,12,mcq,1.0,1.0,correct,False,False,1.0,C,1.0,,0.0
+qwen3-1.7b,Student_1,13,mcq,1.0,1.0,correct,False,False,1.0,B I4. C IS.B,1.0,,0.0
+qwen3-1.7b,Student_1,14,mcq,1.0,1.0,correct,False,False,1.0,I4. C,1.0,,0.0
+qwen3-1.7b,Student_1,15,mcq,1.0,1.0,correct,False,False,1.0,IS.B,1.0,,0.0
+qwen3-1.7b,Student_1,16,mcq,1.0,1.0,correct,False,False,1.0,C,1.0,,0.0
+qwen3-1.7b,Student_1,17,mcq,1.0,1.0,correct,False,False,1.0,B,1.0,,0.0
+qwen3-1.7b,Student_1,18,mcq,1.0,1.0,correct,False,False,1.0,C,1.0,,0.0
+qwen3-1.7b,Student_1,19,mcq,1.0,1.0,correct,False,False,1.0,B,1.0,,0.0
+qwen3-1.7b,Student_1,20,mcq,0.0,1.0,incorrect,False,False,1.0,C,0.0,,0.0
+qwen3-1.7b,Student_1,21,short,2.0,2.0,correct,False,False,0.9,a machine learning algorith which we give labeled data as input and expect output as prediction we want. 1/.total 3,2.0,,0.0
+qwen3-1.7b,Student_1,22,short,1.0,2.0,partial,False,False,0.8,"Comment on Model M1: This model doesn't have high accuracy, so it needs better training dataset. The training datoset or more than one training dataset.",1.0,,0.0
+qwen3-1.7b,Student_1,23,short,0.0,2.0,incorrect,False,False,0.7,the method uses to anolysis the output of regression.,1.0,,1.0
+qwen3-1.7b,Student_1,24,short,0.0,2.0,incorrect,False,False,0.7,. Hard to find dataset to work on. ( Dataset are expensive and confidentail. - Required large data to train in order to get accuracy.,2.0,,2.0
+qwen3-1.7b,Student_1,25,short,0.0,2.0,incorrect,False,False,0.7,. Financial sector . Transportation sector.,2.0,,2.0
+qwen3-1.7b,Student_1,26,short,2.0,2.0,correct,False,False,0.9,"- structured data are the well organized data suck as csu file, excel file. semi-structured data are the data which are half organized such as Json, html file.",2.0,,0.0
+qwen3-1.7b,Student_1,27,short,2.0,2.0,correct,False,False,0.9,"by using Outlrer dectection technique such as Z.score and IOR. to interual form.Example: 1,5,9,10, 11, 12, 19,20 1-1011-20. 21 total3",1.0,,1.0
+qwen3-1.7b,Student_1,28,short,2.0,2.0,correct,False,False,0.8,is the process for removing incomplete. incorrect and inaccurate data and replacing missing values.,2.0,,0.0
+qwen3-1.7b,Student_1,29,short,2.0,2.0,correct,False,False,0.8,"after data is normalized it is easy to give K. point, so it will not over fitting or underfitting.",1.0,,1.0
+qwen3-1.7b,Student_1,30,short,0.0,2.0,not_attempted,False,False,1.0,,2.0,,2.0
+qwen3-1.7b,Student_1,31,short,2.0,2.0,correct,False,False,0.8,k in k.means algorithm is the pre-defined cluster.,1.0,,1.0
+qwen3-1.7b,Student_1,32,short,0.0,2.0,not_attempted,False,False,1.0,,0.0,,0.0
+qwen3-1.7b,Student_1,33,short,0.0,2.0,not_attempted,False,False,1.0,,0.0,,0.0
+qwen3-1.7b,Student_1,34,short,1.0,2.0,partial,False,False,0.7,comment on the performance of the classifrers. .PA : Good classification. The distance between gutters is large and no data between gutters . P2 : Bad classification. There are data between gutters. .,2.0,,1.0
+qwen3-1.7b,Student_1,35,short,2.0,2.0,correct,False,False,0.8,by using margin vector to caloulate distance margin point and hyperplane. 3 / total 3,2.0,,0.0
+qwen3-1.7b,Student_2,1,mcq,0.0,1.0,not_attempted,False,False,1.0,,0.0,,0.0
+qwen3-1.7b,Student_2,2,mcq,0.0,1.0,not_attempted,False,False,1.0,,0.0,,0.0
+qwen3-1.7b,Student_2,3,mcq,0.0,1.0,incorrect,False,False,1.0,A,1.0,,1.0
+qwen3-1.7b,Student_2,4,mcq,0.0,1.0,incorrect,False,False,1.0,4 .A,0.0,,0.0
+qwen3-1.7b,Student_2,5,mcq,0.0,1.0,incorrect,False,False,1.0,B 6BC,1.0,,1.0
+qwen3-1.7b,Student_2,6,mcq,1.0,1.0,correct,False,False,1.0,A,0.0,,1.0
+qwen3-1.7b,Student_2,7,mcq,1.0,1.0,correct,False,False,1.0,A 3- C,1.0,,0.0
+qwen3-1.7b,Student_2,8,mcq,0.0,1.0,incorrect,False,False,1.0,B,1.0,,1.0
+qwen3-1.7b,Student_2,9,mcq,0.0,1.0,incorrect,False,False,1.0,C,0.0,,0.0
+qwen3-1.7b,Student_2,10,mcq,1.0,1.0,correct,False,False,1.0,B 1B,1.0,,0.0
+qwen3-1.7b,Student_2,11,mcq,0.0,1.0,incorrect,False,False,1.0,A,1.0,,1.0
+qwen3-1.7b,Student_2,12,mcq,1.0,1.0,correct,False,False,1.0,C 13B,1.0,,0.0
+qwen3-1.7b,Student_2,13,mcq,0.0,1.0,incorrect,False,False,1.0,C,1.0,,1.0
+qwen3-1.7b,Student_2,14,mcq,0.0,1.0,incorrect,False,False,1.0,C 15A 16C,1.0,,1.0
+qwen3-1.7b,Student_2,15,mcq,1.0,1.0,correct,False,False,1.0,1B,0.0,,1.0
+qwen3-1.7b,Student_2,16,mcq,1.0,1.0,correct,False,False,1.0,C,1.0,,0.0
+qwen3-1.7b,Student_2,17,mcq,1.0,1.0,correct,False,False,1.0,A 18C 19B Pagel1) 20C,0.0,,1.0
+qwen3-1.7b,Student_2,18,mcq,1.0,1.0,correct,False,False,1.0,C,1.0,,0.0
+qwen3-1.7b,Student_2,19,mcq,0.0,1.0,incorrect,False,False,1.0,15A,1.0,,1.0
+qwen3-1.7b,Student_2,20,mcq,0.0,1.0,incorrect,False,False,1.0,16C,0.0,,0.0
+qwen3-1.7b,Student_2,21,short,2.0,2.0,correct,False,False,0.9,to make the machine to do what We foryet It to do. For Exampke:  D we have an label for every frangle square slgn so ha chice wis learn by knowing it label.,2.0,,0.0
+qwen3-1.7b,Student_2,22,short,1.0,2.0,partial,False,False,0.7,Model M1 hare 94 % of Acuracy Which 15 give an highesy lnear regressiom thrt to predict. an for the other 3o% If really hot good for- the festing daton set. 25 tho major applicatn of data sclence - Li,1.5,,0.5
+qwen3-1.7b,Student_2,23,short,2.0,2.0,correct,False,False,0.9,Is for prediction ane forcasting. there ore 2 Voilve In It which is independence and dependence Valve or we Can call Iy as Input and output 2a1 data Normali zayiom Is required KNN because. 1to get the,2.0,,0.0
+qwen3-1.7b,Student_2,24,short,0.0,2.0,not_attempted,False,False,1.0,,1.0,,1.0
+qwen3-1.7b,Student_2,25,short,0.0,2.0,not_attempted,False,False,1.0,,0.0,,0.0
+qwen3-1.7b,Student_2,26,short,2.0,2.0,correct,False,False,0.9,or prepare Datn P betfore Uing and It hoave hany srep - Datn Cleansing - Darta ranstorm - Data 33 gradlent des cent 1s an Optl wzorm algovthn which Commonly User to train machine learnmny ane Nereal N,0.0,,2.0
+qwen3-1.7b,Student_2,27,short,0.0,2.0,not_attempted,False,False,1.0,,0.0,,0.0
+qwen3-1.7b,Student_2,28,short,0.0,2.0,not_attempted,False,False,1.0,,2.0,,2.0
+qwen3-1.7b,Student_2,29,short,0.0,2.0,not_attempted,False,False,1.0,,1.0,,1.0
+qwen3-1.7b,Student_2,30,short,0.0,2.0,not_attempted,False,False,1.0,,0.0,,0.0
+qwen3-1.7b,Student_2,31,short,0.0,2.0,not_attempted,False,False,1.0,,0.0,,0.0
+qwen3-1.7b,Student_2,32,short,0.0,2.0,not_attempted,False,False,1.0,,0.0,,0.0
+qwen3-1.7b,Student_2,33,short,0.0,2.0,not_attempted,False,False,1.0,,2.0,,2.0
+qwen3-1.7b,Student_2,34,short,0.0,2.0,not_attempted,False,False,1.0,,0.0,,0.0
+qwen3-1.7b,Student_2,35,short,0.0,2.0,not_attempted,False,False,1.0,,1.5,,1.5
+qwen3-1.7b,Student_3,1,mcq,0.0,1.0,not_attempted,False,False,1.0,3,1.0,,1.0
+qwen3-1.7b,Student_3,2,mcq,0.0,1.0,incorrect,False,False,1.0,A,0.0,,0.0
+qwen3-1.7b,Student_3,3,mcq,1.0,1.0,correct,False,False,1.0,D,0.0,,1.0
+qwen3-1.7b,Student_3,4,mcq,0.0,1.0,incorrect,False,False,1.0,C,1.0,,1.0
+qwen3-1.7b,Student_3,5,mcq,0.0,1.0,incorrect,False,False,1.0,B,1.0,,1.0
+qwen3-1.7b,Student_3,6,mcq,0.0,1.0,incorrect,False,False,1.0,D,0.0,,0.0
+qwen3-1.7b,Student_3,7,mcq,0.0,1.0,incorrect,False,False,1.0,A,1.0,,1.0
+qwen3-1.7b,Student_3,8,mcq,0.0,1.0,incorrect,False,False,1.0,A g.C,0.0,,0.0
+qwen3-1.7b,Student_3,9,mcq,1.0,1.0,correct,False,False,1.0,A,0.0,,1.0
+qwen3-1.7b,Student_3,10,mcq,0.0,1.0,incorrect,False,False,1.0,B,1.0,,1.0
+qwen3-1.7b,Student_3,11,mcq,1.0,1.0,correct,False,False,1.0,B 2C,1.0,,0.0
+qwen3-1.7b,Student_3,12,mcq,0.0,1.0,incorrect,False,False,1.0,B,1.0,,1.0
+qwen3-1.7b,Student_3,13,mcq,0.0,1.0,incorrect,False,False,1.0,B,1.0,,1.0
+qwen3-1.7b,Student_3,14,mcq,0.0,1.0,incorrect,False,False,1.0,C A5. A6.C,1.0,,1.0
+qwen3-1.7b,Student_3,15,mcq,0.0,1.0,incorrect,False,False,1.0,C,0.0,,0.0
+qwen3-1.7b,Student_3,16,mcq,0.0,1.0,incorrect,False,False,1.0,A5.,1.0,,1.0
+qwen3-1.7b,Student_3,17,mcq,0.0,1.0,incorrect,False,False,1.0,A,0.0,,0.0
+qwen3-1.7b,Student_3,18,mcq,0.0,1.0,incorrect,False,False,1.0,C,1.0,,1.0
+qwen3-1.7b,Student_3,19,mcq,0.0,1.0,incorrect,False,False,1.0,A,0.0,,0.0
+qwen3-1.7b,Student_3,20,mcq,0.0,1.0,incorrect,False,False,1.0,totaly : 3 pages ①/3,0.0,,0.0
+qwen3-1.7b,Student_3,21,short,2.0,2.0,correct,False,False,0.8,an algorithm that we use to clossify the data that contains label.,2.0,,0.0
+qwen3-1.7b,Student_3,22,short,0.0,2.0,not_attempted,False,False,1.0,,2.0,,2.0
+qwen3-1.7b,Student_3,23,short,0.0,2.0,incorrect,True,False,0.5,a method that we use for search data and then grouping the data and identifying the data.,0.0,,0.0
+qwen3-1.7b,Student_3,24,short,0.0,2.0,incorrect,True,False,0.5,- lanear regression -logistic regression,0.0,,0.0
+qwen3-1.7b,Student_3,25,short,0.0,2.0,incorrect,True,False,0.5,Mobile Bank application and Netflex.,1.0,,1.0
+qwen3-1.7b,Student_3,26,short,0.0,2.0,incorrect,True,False,0.5,Structured data is the data that contains in row anel column. semi-stru cturd data is the data thot we know like longuage lettersetc.,2.0,,2.0
+qwen3-1.7b,Student_3,27,short,0.0,2.0,incorrect,True,False,0.5,need to lorn n.. Q /3 ma1,1.0,,1.0
+qwen3-1.7b,Student_3,28,short,1.0,2.0,partial,False,False,0.7,is the preess for collecting the data source before going to analyss. 2 9. Dat Data normalization is required in k-NN because normalization for classification.,1.0,,0.0
+qwen3-1.7b,Student_3,29,short,0.0,2.0,not_attempted,False,False,1.0,,2.0,,2.0
+qwen3-1.7b,Student_3,30,short,0.0,2.0,not_attempted,False,False,1.0,,0.0,,0.0
+qwen3-1.7b,Student_3,31,short,0.0,2.0,incorrect,True,False,0.5,mean that k-means algorithm do the process based on k.,1.0,,1.0
+qwen3-1.7b,Student_3,32,short,1.0,2.0,partial,False,False,0.6,is the best hyperline to make different between classes. 2. based on mind the Ma need to do the classification matrix to find a only so% accuracy the data set shold ase another modet then do classific,0.0,,1.0
+qwen3-1.7b,Student_3,33,short,0.0,2.0,not_attempted,False,False,1.0,,0.0,,0.0
+qwen3-1.7b,Student_3,34,short,0.0,2.0,incorrect,True,False,0.5,based on mind I thought the bellow was : the first and last are classify clear but the midelle is not clear.,1.0,,1.0
+qwen3-1.7b,Student_3,35,short,0.0,2.0,not_attempted,False,False,1.0,,0.0,,0.0
+qwen3-1.7b,Student_4,1,mcq,0.0,1.0,incorrect,False,False,1.0,B 11.B,0.0,,0.0
+qwen3-1.7b,Student_4,2,mcq,1.0,1.0,correct,False,False,1.0,A 12.C,0.0,,1.0
+qwen3-1.7b,Student_4,3,mcq,0.0,1.0,incorrect,False,False,1.0,A 13.B,1.0,,1.0
+qwen3-1.7b,Student_4,4,mcq,1.0,1.0,correct,False,False,1.0,A 14.C S.B IS .B,0.0,,1.0
+qwen3-1.7b,Student_4,5,mcq,1.0,1.0,correct,False,False,1.0,S.B IS .B,1.0,,0.0
+qwen3-1.7b,Student_4,6,mcq,0.0,1.0,incorrect,False,False,1.0,C 16.C,0.0,,0.0
+qwen3-1.7b,Student_4,7,mcq,1.0,1.0,correct,False,False,1.0,A 17.A,1.0,,0.0
+qwen3-1.7b,Student_4,8,mcq,1.0,1.0,correct,False,False,1.0,C 18.C,1.0,,0.0
+qwen3-1.7b,Student_4,9,mcq,1.0,1.0,correct,False,False,1.0,A ig. B,1.0,,0.0
+qwen3-1.7b,Student_4,10,mcq,1.0,1.0,correct,False,False,1.0,B 20. B Answer cll Qvestion,1.0,,0.0
+qwen3-1.7b,Student_4,11,mcq,0.0,1.0,not_attempted,False,False,1.0,,1.0,,1.0
+qwen3-1.7b,Student_4,12,mcq,0.0,1.0,not_attempted,False,False,1.0,,1.0,,1.0
+qwen3-1.7b,Student_4,13,mcq,0.0,1.0,not_attempted,False,False,1.0,,1.0,,1.0
+qwen3-1.7b,Student_4,14,mcq,0.0,1.0,not_attempted,False,False,1.0,,1.0,,1.0
+qwen3-1.7b,Student_4,15,mcq,0.0,1.0,not_attempted,False,False,1.0,,1.0,,1.0
+qwen3-1.7b,Student_4,16,mcq,0.0,1.0,not_attempted,False,False,1.0,,1.0,,1.0
+qwen3-1.7b,Student_4,17,mcq,0.0,1.0,not_attempted,False,False,1.0,,0.0,,0.0
+qwen3-1.7b,Student_4,18,mcq,0.0,1.0,not_attempted,False,False,1.0,,1.0,,1.0
+qwen3-1.7b,Student_4,19,mcq,0.0,1.0,not_attempted,False,False,1.0,,1.0,,1.0
+qwen3-1.7b,Student_4,20,mcq,0.0,1.0,not_attempted,False,False,1.0,,1.0,,1.0
+qwen3-1.7b,Student_4,21,short,2.0,2.0,correct,False,False,0.9,the machine Laearning algorthm in which dataset is laibed for the modet so that It have has the target to predict.,2.0,,0.0
+qwen3-1.7b,Student_4,22,short,1.0,2.0,partial,False,False,0.8,Moded Ma seem to be overfitted that's the reason that is so well in predict the data on the train set however it's so poorly predict what they haven't frain which is not good for real time predrctron.,2.0,,1.0
+qwen3-1.7b,Student_4,23,short,0.0,2.0,incorrect,False,False,0.7,the process of choosing and reducing the feature in the dataset so that rt can increase the accurasy of the ML model. (1/,1.0,,1.0
+qwen3-1.7b,Student_4,24,short,0.0,2.0,incorrect,False,False,0.7,are to fond the data set to trarn the model and to sknow which model is best for the problem that we're soluing. 2s. Major applications of data scrence: - Health-Care : whiwith enough data data scrent,2.0,,2.0
+qwen3-1.7b,Student_4,25,short,0.0,2.0,not_attempted,False,False,1.0,,2.0,,2.0
+qwen3-1.7b,Student_4,26,short,2.0,2.0,correct,False,False,0.9,"Structured data rs the organized data that Mostly recorded in the form of spreadsheet, detabase, comma seperated valve (sv). while Semr-Stroctored dala is a somewhat org anrze duta that store the data",2.0,,0.0
+qwen3-1.7b,Student_4,27,short,2.0,2.0,correct,False,False,0.9,"We can find awean ootlier in the data by identify whether the data is out of the norm or we etcan use formula Q, - 1.s IQR to Frnd lower boundary or Qz+1.5 CQR For upper boondry (213)",2.0,,0.0
+qwen3-1.7b,Student_4,28,short,2.0,2.0,correct,False,False,0.8,is the method to clean the dada pndt redoce the ynnedcessary feature before we can used it for training the model.,2.0,,0.0
+qwen3-1.7b,Student_4,29,short,2.0,2.0,correct,False,False,0.8,help to maximize and minimpe the vatve -f the data. pao . 21. k in K-mean algorrthm is the nomber of closterong that the algonithm should use.,2.0,,0.0
+qwen3-1.7b,Student_4,30,short,0.0,2.0,not_attempted,False,False,1.0,,0.0,,0.0
+qwen3-1.7b,Student_4,31,short,0.0,2.0,not_attempted,False,False,1.0,,2.0,,2.0
+qwen3-1.7b,Student_4,32,short,0.0,2.0,incorrect,False,False,0.7,nomber of neighbor in KMa.,0.0,,0.0
+qwen3-1.7b,Student_4,33,short,0.0,2.0,incorrect,False,False,0.7,Sh. The first cne in good co the line has large margin an near the support vectors. while the second one rs not as in between the line we can see osome data that is out of the good- And the last one s,0.0,,0.0
+qwen3-1.7b,Student_4,34,short,0.0,2.0,not_attempted,False,False,1.0,,2.0,,2.0
+qwen3-1.7b,Student_4,35,short,0.0,2.0,incorrect,False,False,0.7,(3/3.,0.0,,0.0

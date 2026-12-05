@@ -387,7 +387,8 @@ def main(argv: list[str] | None = None) -> int:
 
     res = {
         "date": f"{datetime.now():%Y-%m-%d %H:%M}", "mock": s.mock_models, "machine": machine,
-        "machine_short": f"CPU, {psutil.cpu_count()} vCPU", "vcpus": psutil.cpu_count(),
+        "machine_short": f"CPU, {psutil.cpu_count(logical=False)} cores / {psutil.cpu_count()} threads, "
+                         f"{psutil.virtual_memory().total / 2**30:.0f} GB RAM", "vcpus": psutil.cpu_count(),
         "n_sheets": len(files), "sheets": [f.stem for f in files],
         "mcq_key": "official answerkey.txt" if args.official_key else "teacher key (Q1 = D)",
         "escalate": not args.no_escalate and bool(s.grader.escalate_profile),

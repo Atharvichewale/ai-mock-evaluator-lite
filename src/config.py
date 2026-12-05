@@ -83,6 +83,10 @@ class AiDetectorCheck(BaseModel):
         "tamarillo": "Tamarillo/ai-image-forensics-guard-tiny",
         "umm-maybe": "umm-maybe/AI-image-detector",
     })
+    # Pinned Hugging Face revision per backend: a new upstream revision changed the scores (Student_2: 0.48 -> 0.92).
+    revisions: dict[str, str] = Field(default_factory=lambda: {
+        "tamarillo": "9f10e7139ec3d3a1a408ca1fd66b9a24e9600f9c",
+    })
     threshold: float = 0.8
     max_side: int = 512
     weight: float = 0.6

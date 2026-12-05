@@ -270,23 +270,24 @@ class HfImageDetector:
         from transformers import AutoImageProcessor, AutoModelForImageClassification
 
         repo = cfg.models[cfg.backend]
+        rev = cfg.revisions.get(cfg.backend)  # None = latest (unpinned)
         self.name, self.cfg, self.torch = repo, cfg, torch
-        self.processor = AutoImageProcessor.from_pretrained(repo)
-        self.model = AutoModelForImageClassification.from_pretrained(repo).eval()
+        self.processor = AutoImageProcessor.from_pretrained(repo, revision=rev)
+        self.model = AutoModelForImageClassification.from_pretrained(repo, revision=rev).eval()
         labels = {i: str(lbl).lower() for i, lbl in self.model.config.id2label.items()}
         fake = [i for i, lbl in labels.items() if any(w in lbl for w in ("artificial", "fake", "ai", "generated"))]
         if len(fake) != 1:
             raise ValueError(f"{repo}: cannot tell which label means AI-generated: {labels}")
         self.fake_index = fake[0]
-        self.temperature = self._temperature(repo)
+        self.temperature = self._temperature(repo, rev)
         log.info("Loaded AI-image detector %s (label %r, T=%.3f)", repo, labels[self.fake_index], self.temperature)
 
     @staticmethod
-    def _temperature(repo: str) -> float:
+    def _temperature(repo: str, revision: str | None = None) -> float:
         try:
             from huggingface_hub import hf_hub_download
 
-            return float(json.loads(Path(hf_hub_download(repo, "calibration.json")).read_text())["temperature"])
+            return float(json.loads(Path(hf_hub_download(repo, "calibration.json", revision=revision)).read_text())["temperature"])
         except Exception:  # noqa: BLE001 - repos without calibration use raw softmax
             return 1.0
 

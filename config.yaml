@@ -62,6 +62,8 @@ integrity:
     models:
       tamarillo: Tamarillo/ai-image-forensics-guard-tiny
       umm-maybe: umm-maybe/AI-image-detector
+    revisions:                  # pinned: the 0/51 false-positive result was measured on this revision
+      tamarillo: 9f10e7139ec3d3a1a408ca1fd66b9a24e9600f9c   # upstream 656e994 (2026-12-05) scores genuine pages higher
     threshold: 0.8              # calibrated P(AI-generated) at or above this -> flag (card: 1% val FPR at 0.72)
     max_side: 512               # CPU: classify a downscaled page
     weight: 0.6                 # one flagged page -> review on its own

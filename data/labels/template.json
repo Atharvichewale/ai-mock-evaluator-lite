@@ -1,0 +1,22 @@
+{
+  "sheet": "Student_N",
+  "labelled_by": "",
+  "note": "Copy to data/labels/Student_N.json and type what the student actually wrote for each short answer (Q21-35), exactly, spelling mistakes included. Leave an answer empty to skip it; a sheet with no filled answers is ignored.",
+  "answers": {
+    "21": "",
+    "22": "",
+    "23": "",
+    "24": "",
+    "25": "",
+    "26": "",
+    "27": "",
+    "28": "",
+    "29": "",
+    "30": "",
+    "31": "",
+    "32": "",
+    "33": "",
+    "34": "",
+    "35": ""
+  }
+}

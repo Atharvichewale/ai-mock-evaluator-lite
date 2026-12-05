@@ -24,6 +24,12 @@ results/*
 !results/.gitkeep
 !results/summary.md
 !results/*.csv
+!results/benchmark.json
+!results/laptop/
+results/laptop/*
+!results/laptop/summary.md
+!results/laptop/benchmark.json
+!results/laptop/*.csv
 outputs/
 flagged/
 .gradio/

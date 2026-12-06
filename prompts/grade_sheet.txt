@@ -29,6 +29,5 @@ For each question, keep the text SHORT (it is shown next to the answer on the sh
 - Never mention spelling, grammar, handwriting, OCR or "errors in the text": the student cannot see the OCR,
   only their own page.
 
-Finally overall_comment: at most {comment_words} words to the student about the whole sheet, with one tip
-about the content (same rule: no spelling, handwriting or OCR).
+{overall_instructions}
 Reply with JSON only, in the given format.

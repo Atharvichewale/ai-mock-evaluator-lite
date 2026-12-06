@@ -44,7 +44,7 @@ log = logging.getLogger(__name__)
 TEXT_EXTS = {".txt", ".md"}
 CHAPTER_VERSION = 1  # bump when chunking changes
 MIN_TEXT_CHARS = 40  # a PDF page with less text than this is treated as scanned and OCR'd
-SUMMARY_PROMPT_FILE = "summarise_context.txt"
+SUMMARY_PROMPT_FILE = "summarise_chunks.txt"
 DEFAULT_POINT_PREFIX = "Key idea of the model answer:"  # the one-item checklist QuestionKey builds from a key
 COMMENT_NOTE_WORDS = 60  # key+chapter mode: the top chunk, clipped, is enough for an improvement tip
 

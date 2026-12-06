@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from src.config import ROOT_DIR, load_settings
@@ -105,3 +107,20 @@ def test_optional_summary_uses_grader_model(settings):
     ctx = build_contexts(key, ChapterIndex.from_files([SCIENCE_CHAPTER], settings), settings)[1]
     assert ctx.used == "chapter" and 0 < len(ctx.summary.split()) <= 12
     assert ctx.summary in ctx.grading_material()
+
+
+def test_build_chapter_script_previews_context_rule(tmp_path, monkeypatch, capsys):
+    from scripts.build_chapter import main
+
+    monkeypatch.setenv("CACHE_DIR", str(tmp_path / "cache"))
+    root = Path(__file__).resolve().parent.parent
+    assert main([str(root / "data/chapter/synthetic_science.md"),
+                 "--key", str(root / "data/samples/demo_answer_key.json")]) == 0
+    out = capsys.readouterr().out
+    assert "key+chapter" in out and "Photosynthesis" in out
+
+
+def test_prompt_files_named_as_in_the_brief():
+    root = Path(__file__).resolve().parent.parent / "prompts"
+    for name in ("grade_sheet.txt", "summarise_chunks.txt", "overall.txt"):
+        assert (root / name).exists(), name

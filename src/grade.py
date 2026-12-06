@@ -36,7 +36,8 @@ log = logging.getLogger(__name__)
 Verdict = Literal["yes", "partly", "no"]
 Status = Literal["correct", "partial", "incorrect", "not_attempted", "manual_review"]
 VERDICT_SHARE = {"yes": 1.0, "partly": 0.5, "no": 0.0}
-SYSTEM_PROMPT_FILE = "grade_system.txt"
+SYSTEM_PROMPT_FILE = "grade_sheet.txt"
+OVERALL_PROMPT_FILE = "overall.txt"  # overall_comment rules, written in the same call (no extra model call)
 SUMMARY_WORDS = 20
 
 
@@ -117,9 +118,11 @@ def batch_model(contexts: list[QuestionContext]) -> type[BaseModel]:
 # ------------------------------------------------------------------ prompt
 def system_prompt(settings: Settings) -> str:
     g = settings.grader
-    text = (settings.resolve(settings.paths.prompts_dir) / SYSTEM_PROMPT_FILE).read_text(encoding="utf-8")
-    return text.format(mistake_words=g.mistake_max_words, summary_words=SUMMARY_WORDS,
-                       comment_words=g.teacher_comment_max_words)
+    prompts = settings.resolve(settings.paths.prompts_dir)
+    words = dict(mistake_words=g.mistake_max_words, summary_words=SUMMARY_WORDS,
+                 comment_words=g.teacher_comment_max_words)
+    overall = (prompts / OVERALL_PROMPT_FILE).read_text(encoding="utf-8").strip().format(**words)
+    return (prompts / SYSTEM_PROMPT_FILE).read_text(encoding="utf-8").format(overall_instructions=overall, **words)
 
 
 def exam_block(contexts: list[QuestionContext]) -> str:

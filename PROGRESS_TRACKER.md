@@ -20,6 +20,9 @@ production, open-source models only, no vector database. Newest entries first.
 | 9 | Kaggle CPU notebook (benchmark + cost cells) | **Done** (2026-12-05); Kaggle run pending |
 | 10 | `scripts/estimate_cost.py`, `scripts/run_batch.py`, `docs/DEPLOYMENT.md` | **Done** (2026-12-05) |
 | 11 | README (Mermaid diagram, decisions, risks, results) + `scripts/update_docs.py` | **Done** (2026-12-05); screenshots pending |
+| A | Fix MCQ reading (whole-crop short rows + re-joined lines) + `scripts/mcq_ablation.py` | **Done** (2026-12-06); Kaggle measurement pending |
+| B | Faster, teacher-like grading (shorter output, summary from verdicts, Q4_0 profiles) | **Done** (2026-12-06); Kaggle measurement pending |
+| C | Brief gaps: prompt names, `scripts/build_chapter.py`, notebook name, README | **Done** (2026-12-06) |
 
 ## Decisions (agreed 2026-12-03)
 
@@ -42,6 +45,22 @@ production, open-source models only, no vector database. Newest entries first.
   backend (`llm.backend: llama_cpp`) where a wheel exists.
 
 ## Log
+
+### Next Kaggle run (6b) - checklist
+1. Cells 1-5 (download now also fetches `qwen3-4b-instruct-q4_0`). The page cache is version 3: pages are re-read.
+2. Cell 9b `scripts/mcq_ablation.py --limit 4`: paste the table (`final` should be far above 43.8%).
+3. Cell 10 benchmark `--limit 4 --profiles qwen3-1.7b qwen3-4b-instruct qwen3-4b-instruct-q4_0`: paste
+   `results/summary.md`. Decide the default grader from MAE + s/sheet, then `estimate_cost.py` + `update_docs.py`.
+
+### Fix C: brief gaps (2026-12-06)
+- Prompts named as in the brief: `grade_sheet.txt`, `summarise_chunks.txt`, and `overall.txt` (the overall-comment
+  rules, inserted into the same grading call, so no extra model call). `read_line.txt` (optional VLM) kept.
+- `scripts/build_chapter.py`: chunk chapter files once (cache by file hash) and print `context_used`, marks source
+  and the BM25 top chunk per question (`--no-key-text` previews chapter-only mode). Checked on both synthetic
+  chapters: 15/15 data-science questions retrieve their own section; demo Q3 (capital of France) -> `key` only.
+- Notebook renamed `notebooks/kaggle_cpu_benchmark.ipynb`; new cell 9b (MCQ ablation); Q4_0 4B in download + benchmark.
+- README: module table, decisions (short output, teacher-like marking), MCQ risk updated with the cause and fix.
+- Tests: 131 passing (MOCK).
 
 ### Fix B: faster, teacher-like grading (2026-12-06)
 - **Where the time went (laptop run):** grading 385 of 543 s/sheet. On CPU the cost is generated tokens, and
@@ -160,7 +179,7 @@ production, open-source models only, no vector database. Newest entries first.
   question whose `checks` array has exactly that question's checklist length (enum yes / partly / no), so the
   model cannot skip or invent points; code computes marks (partly = half). Feedback clipped in code: mistakes
   <= 12 words (max 3), summary <= 20, teacher comment <= 25 with one content tip, plus one overall comment.
-- Prompt (`prompts/grade_system.txt`): exam material (questions, keys, checklists, comment-only chapter notes)
+- Prompt (`prompts/grade_sheet.txt`): exam material (questions, keys, checklists, comment-only chapter notes)
   first, student answers last, so every sheet of the same exam shares the prompt prefix (`cache_prompt`).
   The default one-point checklist no longer repeats the model answer; comment notes are the top chunk, <= 60 words.
 - **Escalation:** confidence < 0.6 or an invalid reply -> the same items once more with `escalate_profile`

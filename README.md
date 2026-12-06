@@ -63,6 +63,9 @@ flowchart LR
 | [src/pipeline.py](src/pipeline.py), [app.py](app.py) | End-to-end run and the Gradio app |
 | [scripts/run_batch.py](scripts/run_batch.py) | Resumable batch queue for production ([docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)) |
 | [scripts/benchmark.py](scripts/benchmark.py), [scripts/estimate_cost.py](scripts/estimate_cost.py) | Accuracy vs the teacher, speed, RAM; monthly cost from the measured speed |
+| [scripts/mcq_ablation.py](scripts/mcq_ablation.py) | MCQ letters read per reading source (rows / lines / final) vs the teacher CSV |
+| [scripts/build_chapter.py](scripts/build_chapter.py) | Chunk chapter material once (cached) and preview `context_used` + the BM25 top chunk per question |
+| [prompts/](prompts/) | `grade_sheet.txt` (one call per sheet), `overall.txt` (overall comment rules, same call), `summarise_chunks.txt` (optional chunk summary), `read_line.txt` (optional VLM) |
 
 ## Context rule: what decides the marks
 
@@ -105,7 +108,7 @@ python app.py
 
 ### Kaggle CPU (benchmark)
 
-Open [notebooks/kaggle_cpu.ipynb](notebooks/kaggle_cpu.ipynb) in a Kaggle notebook:
+Open [notebooks/kaggle_cpu_benchmark.ipynb](notebooks/kaggle_cpu_benchmark.ipynb) in a Kaggle notebook:
 1. Set Accelerator **None** and Internet **on**.
 2. Add the private dataset `mock-test-answer-sheets` as input.
 3. Run all cells.
@@ -125,7 +128,7 @@ The last cell zips `results/` for download.
 | Version | Where | Sheets | MCQ letters read | Short MAE (/2) | Short within ±1 | Sheet total MAE (/50) | Seconds / sheet | Peak RAM | Integrity false positives |
 |---|---|---|---|---|---|---|---|---|---|
 | Old version (GPU, Kaggle T4) | Kaggle T4 GPU | - | 97.5% | 0.53 | - | - | ~235 | - | - |
-| Lite, `qwen3-1.7b` | Laptop (CPU, 4 cores / 8 threads, 8 GB RAM) | 4 | 43.8% | 0.7 | 76.7% | 12 | 543 | 2.07 GB | 0/4 (pinned detector; 1/4 unpinned) |
+| Lite, `qwen3-1.7b` (before Fix A/B) | Laptop (CPU, 4 cores / 8 threads, 8 GB RAM) | 4 | 43.8% | 0.7 | 76.7% | 12 | 543 | 2.07 GB | 0/4 (pinned detector; 1/4 unpinned) |
 
 - Laptop, integrity: The run used the unpinned upstream detector revision 656e994 (published 2026-12-05), which flagged Student_2 (P(AI) 0.92). Re-scored with the pinned revision 9f10e71 that the 50-sheet check used: Student_1-4 max P(AI) 0.21 / 0.48 / 0.32 / 0.47, none flagged.
 - Laptop, 2026-12-05: Stage 1 154.9 s/sheet (+ integrity 3.6 s), grading shown per grader. CER: not measured (no hand-labelled sheets in `data/labels/`).
@@ -168,15 +171,22 @@ Full table, batch-queue design and server setup: [docs/DEPLOYMENT.md](docs/DEPLO
   - Duplicate pages are found with ORB keypoints and RANSAC: whole-page hashes failed (0 of 186 re-captures
     detected) because every sheet shares the printed template.
   - A teacher always decides.
+- **Short model output (2026-12-06).** On CPU, generated tokens are the cost. The grader writes only verdicts, a
+  confidence, at most 2 short mistakes and the teacher comment; the one-line summary is built in code from the
+  verdicts. The overall comment comes from the same call (`prompts/overall.txt`), so there is no extra call.
+- **Teacher-like marking.** The prompt follows the brief: full credit for the right idea in any wording, generous
+  partial credit, the higher verdict when torn (the old repo's "strict" prompt under-marked: 24 vs 33).
 - **Licences.** Every model is Apache-2.0 or MIT. Gemma was excluded (custom terms), and `umm-maybe` is optional
   only (unclear licence, deprecated by its author).
 
 ## Known risks
 
-- **MCQ letters are the biggest accuracy gap.** On the laptop run PaddleOCR mobile read only 43.8% of circled /
-  written MCQ letters correctly (old GPU version: 97.5%), and the sheet totals were off by 12 marks on average.
-  Most of the total error comes from MCQs, not the grader. Fix candidates: a dedicated MCQ-box crop + TrOCR or a
-  small VLM on the MCQ region only.
+- **MCQ letters are the biggest accuracy gap.** On the 2026-12-05 laptop run only 43.8% of MCQ letters were read
+  correctly (old GPU version: 97.5%), and the sheet totals were off by 12 marks on average. Cause found
+  (2026-12-06): the number and the letter of each row ("6.  B") were recognised as separate crops, so letters were
+  misread or shifted to the next question. Fix A reads short rows as one crop, like the old repo's OCR reader
+  (92.5% there), and re-joins split lines; **not re-measured yet** (`scripts/mcq_ablation.py`). If it stays low,
+  next step: a small VLM on the MCQ block only.
 - **Model drift.** The AI-image detector's author published a new revision on 2026-12-05 that scores genuine pages
   higher (one false flag in 4 sheets). The validated revision is now pinned in `config.yaml`; pin grader GGUFs
   by file name too, and re-run `scripts/integrity_fpr.py` before changing any pin.

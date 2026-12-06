@@ -147,7 +147,7 @@ grader:
   n_ctx: 8192
   n_threads: null               # null = all physical cores
   batch_size: 16                # short answers per call (a 15-question exam = one call)
-  tokens_per_item: 140
+  tokens_per_item: 90             # output budget per answer (verdicts + <= 2 mistakes + comment; summary is built in code)
   max_retries: 1
   mistake_max_words: 12
   teacher_comment_max_words: 25 # incl. one concrete improvement tip
@@ -176,6 +176,18 @@ grader:
       card: https://huggingface.co/Qwen/Qwen3.5-4B
       license: Apache-2.0
       disable_thinking: true    # thinking by default -> enable_thinking=false in the chat template
+    qwen3-1.7b-q4_0:            # same model, Q4_0: llama.cpp repacks Q4_0 for AVX2/AVX-512 at load time, often faster
+      repo_id: unsloth/Qwen3-1.7B-GGUF   # prompt processing on CPU than Q4_K_M (slightly lower quality) - benchmark it
+      filename: "*Q4_0.gguf"
+      card: https://huggingface.co/Qwen/Qwen3-1.7B
+      license: Apache-2.0
+      disable_thinking: true
+    qwen3-4b-instruct-q4_0:
+      repo_id: unsloth/Qwen3-4B-Instruct-2507-GGUF
+      filename: "*Q4_0.gguf"
+      card: https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507
+      license: Apache-2.0
+      disable_thinking: false
     phi-4-mini:
       repo_id: unsloth/Phi-4-mini-instruct-GGUF
       filename: "*Q4_K_M.gguf"

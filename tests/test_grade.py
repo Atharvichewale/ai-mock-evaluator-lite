@@ -175,3 +175,34 @@ def test_mock_mode_grades_a_dataset_sheet_in_one_call(settings):
 
 def test_clip_words():
     assert clip_words("a  b c d", 2) == "a b" and clip_words("a b", 5) == "a b"
+
+
+# ------------------------------------------------------- shorter output (2026-12-06)
+def test_model_output_has_no_summary_and_at_most_two_mistakes():
+    from src.grade import item_model
+
+    schema = item_model(2, "Q").model_json_schema()
+    assert list(schema["properties"]) == ["checks", "confidence", "mistakes", "teacher_comment"]
+    assert schema["properties"]["mistakes"]["maxItems"] == 2
+
+
+def test_summary_is_built_from_verdicts():
+    from src.grade import CheckResult, summary_from_checks
+
+    def c(point, v, marks=1.0):
+        return CheckResult(point=point, marks=marks, verdict=v, awarded=marks * {"yes": 1, "partly": .5, "no": 0}[v])
+
+    assert summary_from_checks([c("a", "yes"), c("b", "yes")], 2, 2) == "2/2: covers all 2 marking points."
+    assert summary_from_checks([c("a", "no"), c("b", "no")], 0, 2) == "0/2: the expected points are missing."
+    s = summary_from_checks([c("names supervised learning", "yes"), c("labelled data with known outputs", "no")], 1, 2)
+    assert s == "1/2: covers 1 of 2 points; missing: labelled data with known outputs."
+    assert summary_from_checks([c("core idea", "partly", 2)], 1, 2) == "1/2: key idea only partly correct."
+    assert len(summary_from_checks([c("x " * 30, "partly"), c("y " * 30, "no")], 0.5, 2).split()) <= 20
+
+
+def test_prompt_is_teacher_like():
+    from src.grade import system_prompt
+    from src.config import load_settings
+
+    text = system_prompt(load_settings())
+    assert "higher one" in text and "partial credit" in text and "strict" not in text

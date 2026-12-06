@@ -8,6 +8,9 @@
   question's checklist length, so the output cannot skip or invent points (llama.cpp enforces it as a grammar).
 * The prompt puts the exam material (questions, keys, checklists) before the student answers, so with
   `llm.server.cache_prompt` the shared prefix is reused from the KV cache for every sheet of the same exam.
+* Output is kept short because generated tokens are the CPU cost (~10 tokens/s for a 4B model on 8 vCPU):
+  per question the model writes only the verdicts, a confidence, at most 2 short mistakes and one teacher
+  comment. The one-line summary is built in code from the verdicts (`summary_from_checks`).
 * Low self-reported confidence -> the same items again with `grader.escalate_profile`; still low -> manual
   review. Questions without key or chapter material are never graded by the model (manual review).
 """
@@ -89,20 +92,25 @@ class SheetGrade(BaseModel):
 
 
 # ------------------------------------------------------------------ model output (dynamic schema)
+MAX_MISTAKES = 2
+
+
 def item_model(n_checks: int, name: str) -> type[BaseModel]:
-    """Per-question output: `checks` first (exactly one verdict per checklist point), then the feedback."""
+    """Per-question output: verdicts first (exactly one per checklist point), confidence, then short feedback.
+
+    No `summary` field: it is built from the verdicts in code, which saves ~30 generated tokens per answer."""
     return create_model(name, checks=(Annotated[list[Verdict], Field(min_length=n_checks, max_length=n_checks)], ...),
-                        mistakes=(Annotated[list[str], Field(max_length=3)], ...),
-                        summary=(Annotated[str, Field(max_length=200)], ...),
-                        teacher_comment=(Annotated[str, Field(max_length=240)], ...),
-                        confidence=(Annotated[float, Field(ge=0.0, le=1.0)], ...))
+                        confidence=(Annotated[float, Field(ge=0.0, le=1.0)], ...),
+                        mistakes=(Annotated[list[Annotated[str, Field(max_length=100)]],
+                                            Field(max_length=MAX_MISTAKES)], ...),
+                        teacher_comment=(Annotated[str, Field(max_length=200)], ...))
 
 
 def batch_model(contexts: list[QuestionContext]) -> type[BaseModel]:
     """Output model for one call: {"q21": {...}, "q22": {...}, ..., "overall_comment": "..."}."""
     fields: dict[str, Any] = {f"q{c.question_no}": (item_model(len(c.checklist), f"Q{c.question_no}"), ...)
                               for c in contexts}
-    fields["overall_comment"] = (Annotated[str, Field(max_length=240)], ...)
+    fields["overall_comment"] = (Annotated[str, Field(max_length=200)], ...)
     return create_model("SheetVerdicts", **fields)
 
 
@@ -143,6 +151,25 @@ def clip_words(text: str, n: int) -> str:
     return " ".join(words[:n]) if len(words) > n else " ".join(words)
 
 
+def summary_from_checks(checks: list["CheckResult"], marks: float, max_marks: float) -> str:
+    """One-line summary from the verdicts (no model tokens), e.g. "1.5/2: covers 1 of 2 points; partly: X."."""
+    n = len(checks)
+    yes = [c for c in checks if c.verdict == "yes"]
+    partly = [c for c in checks if c.verdict == "partly"]
+    missing = [c for c in checks if c.verdict == "no"]
+    head = f"{marks:g}/{max_marks:g}: "
+    if len(yes) == n:
+        return head + ("key idea correct." if n == 1 else f"covers all {n} marking points.")
+    if not yes and not partly:
+        return head + "the expected points are missing."
+    text = head + (f"covers {len(yes)} of {n} points" if n > 1 else "key idea only partly correct")
+    if partly and n > 1:
+        text += "; partly: " + clip_words(partly[0].point, 6)
+    if missing and n > 1:
+        text += "; missing: " + clip_words(missing[0].point, 6)
+    return text + "."
+
+
 def status_for(marks: float, max_marks: float) -> Status:
     if marks >= max_marks - 1e-9:
         return "correct"
@@ -178,8 +205,8 @@ def apply_item(ctx: QuestionContext, answer: StudentAnswer, item: Any, profile: 
               for c, v in zip(ctx.checklist, item.checks)]
     marks = round(sum(c.awarded for c in checks), 2)
     return QuestionGrade(**_base(ctx, answer), marks=marks, status=status_for(marks, ctx.max_marks), checks=checks,
-                         mistakes=[clip_words(m, g.mistake_max_words) for m in item.mistakes if m.strip()][:3],
-                         summary=clip_words(item.summary, SUMMARY_WORDS),
+                         mistakes=[clip_words(m, g.mistake_max_words) for m in item.mistakes if m.strip()][:MAX_MISTAKES],
+                         summary=clip_words(summary_from_checks(checks, marks, ctx.max_marks), SUMMARY_WORDS),
                          teacher_comment=clip_words(item.teacher_comment, g.teacher_comment_max_words),
                          confidence=round(float(item.confidence), 3), grader=profile, escalated=escalated)
 
@@ -344,7 +371,6 @@ def _mock_grade(meta: dict[str, Any]) -> dict[str, Any]:
         short = len(item["answer"].split()) < 3
         out[item["key"]] = {"checks": checks,
                             "mistakes": [] if all(c == "yes" for c in checks) else ["Some key points are missing."],
-                            "summary": "Mock grading by word overlap with the key.",
                             "teacher_comment": "Good start; add the missing key terms from the model answer.",
                             "confidence": 0.5 if short else 0.9}
     out["overall_comment"] = "Mock comment: revise the missing points and write complete sentences."

@@ -195,7 +195,7 @@ class GraderConfig(BaseModel):
     n_ctx: int = 8192
     n_threads: int | None = None
     batch_size: int = 16
-    tokens_per_item: int = 140
+    tokens_per_item: int = 90
     max_retries: int = 1
     mistake_max_words: int = 12
     teacher_comment_max_words: int = 25

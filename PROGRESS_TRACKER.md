@@ -43,6 +43,23 @@ production, open-source models only, no vector database. Newest entries first.
 
 ## Log
 
+### Fix B: faster, teacher-like grading (2026-12-06)
+- **Where the time went (laptop run):** grading 385 of 543 s/sheet. On CPU the cost is generated tokens, and
+  each short answer asked for checks + up to 3 mistakes + a 20-word summary + a 25-word comment (budget 140
+  tokens/answer, ~2,200 for 15 answers).
+- **Change:** the model now writes only verdicts, confidence, at most 2 mistakes (<= 12 words) and the teacher
+  comment (<= 10 words when every verdict is "yes"). The summary is built in code from the verdicts
+  (`summary_from_checks`, e.g. "1/2: covers 1 of 2 points; missing: labelled data with known outputs.").
+  Budget 90 tokens/answer. Expected about half the grading time; **estimate, to be measured in 6b**.
+- TrOCR: MCQ rows skipped, max 12 lines/page (Fix A) - cuts Stage 1 on messy pages.
+- **Prompt aligned with the brief's teacher-like marking** (old repo E9 lesson: "strict" prompts under-marked,
+  Student_1 24 vs 33): "yes" for the right idea in any wording, generous partial credit, higher verdict when torn,
+  reasonable extra items accepted, no deduction for a missing example. Laptop short MAE 0.70 was measured with
+  the old "strict but fair" prompt.
+- New grader profiles `qwen3-1.7b-q4_0`, `qwen3-4b-instruct-q4_0` (llama.cpp repacks Q4_0 for AVX2/AVX-512):
+  add them to the 6b comparison (`--profiles qwen3-4b-instruct qwen3-4b-instruct-q4_0`).
+- Tests: 129 passing (MOCK).
+
 ### Fix A: MCQ reading (2026-12-06)
 - **Cause found (code review, old vs lite):** the old repo merged detector boxes into rows by vertical centre and
   recognised each row as ONE crop ("6.  B"). Lite recognises every detector segment on its own crop and joins

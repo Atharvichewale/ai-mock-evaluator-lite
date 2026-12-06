@@ -2,7 +2,7 @@
 
 `config.yaml` is the single source of truth. A few environment variables override it so the
 same code runs on a laptop (MOCK_MODELS=1) and on a CPU server / Kaggle without edits:
-MOCK_MODELS, GRADER_PROFILE, DATA_PDF_DIR, CACHE_DIR, LLM_BACKEND, LLAMA_SERVER_URL, LLAMA_SERVER_BIN, LOG_LEVEL.
+MOCK_MODELS, GRADER_PROFILE, DATA_PDF_DIR, CACHE_DIR, MODELS_DIR, LLM_BACKEND, LLAMA_SERVER_URL, LLAMA_SERVER_BIN, LOG_LEVEL.
 """
 
 from __future__ import annotations
@@ -290,6 +290,8 @@ def load_settings(config_path: Path | str | None = None) -> Settings:
         settings.paths.pdf_dir = Path(pdf_dir)
     if cache_dir := os.getenv("CACHE_DIR", "").strip():
         settings.paths.cache_dir = Path(cache_dir)
+    if models_dir := os.getenv("MODELS_DIR", "").strip():  # Kaggle: outside the repo, survives a re-clone
+        settings.paths.models_dir = Path(models_dir)
     if backend := os.getenv("LLM_BACKEND", "").strip():
         settings.llm.backend = backend  # type: ignore[assignment] - validated below
         LlmConfig.model_validate(settings.llm.model_dump())

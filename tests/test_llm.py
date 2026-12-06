@@ -133,3 +133,37 @@ def test_env_selects_backend(monkeypatch):
     monkeypatch.setenv("LLM_BACKEND", "vllm")
     with pytest.raises(ValueError):
         load_settings()
+
+
+def test_models_dir_env_override(monkeypatch):
+    from pathlib import Path
+
+    from src.config import load_settings
+
+    monkeypatch.setenv("MODELS_DIR", "/kaggle/working/models")
+    assert load_settings().paths.models_dir == Path("/kaggle/working/models")
+
+
+def test_missing_server_binary_is_downloaded(monkeypatch, tmp_path):
+    import scripts.download_models as dm
+    from src import llm
+    from src.config import load_settings
+
+    s = load_settings()
+    s.paths.models_dir = tmp_path
+    called = {}
+
+    def fake_download(settings):
+        called["yes"] = True
+        raise llm.ModelUnavailable("stop here")  # do not actually start a server in tests
+
+    monkeypatch.setattr(dm, "download_server", fake_download)
+    monkeypatch.delenv("LLAMA_SERVER_BIN", raising=False)
+    monkeypatch.setattr(llm.shutil, "which", lambda name: None)
+    srv = object.__new__(llm.ServerLLM)
+    srv.cfg = s.llm.server
+    try:
+        srv._start(s, tmp_path / "m.gguf", None, 2048, 2)
+    except llm.ModelUnavailable:
+        pass
+    assert called == {"yes": True}

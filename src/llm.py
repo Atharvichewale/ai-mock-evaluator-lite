@@ -267,7 +267,15 @@ class ServerLLM:
 
     def _start(self, settings: Settings, model_path: Path, mmproj_path: Path | None, n_ctx: int,
                n_threads: int | None) -> str:
-        binary = find_server_binary(settings)
+        try:
+            binary = find_server_binary(settings)
+        except ModelUnavailable:
+            if os.getenv("LLAMA_SERVER_BIN") or settings.llm.server.binary:
+                raise  # an explicit path that is wrong: say so, do not download
+            # same as the GGUFs: fetch the pinned official build on first use (e.g. after the repo was re-cloned)
+            from scripts.download_models import download_server
+            log.warning("llama-server %s missing - downloading the pinned release", settings.llm.server.release)
+            binary = download_server(settings)
         port = self.cfg.port or _free_port(self.cfg.host)
         cmd = [str(binary), "-m", str(model_path), "--host", self.cfg.host, "--port", str(port),
                "-c", str(n_ctx), "-t", str(n_threads or physical_cores()), "--seed", str(self.seed),

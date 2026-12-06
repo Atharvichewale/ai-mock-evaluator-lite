@@ -46,6 +46,16 @@ production, open-source models only, no vector database. Newest entries first.
 
 ## Log
 
+### Kaggle run 2026-12-06 (cell 10, Stage 1 part): MCQ 91.3%, ~60 s per sheet
+- Kaggle CPU: 4 vCPU / **2 physical cores**, 33.7 GB RAM, Xeon 2.20 GHz, oneDNN off.
+- MCQ letters read (benchmark Stage 1, Student_1-4): 18 + 18 + 17 + 20 = **73/80 = 91.3%**
+  (start of the day: 43.8%; old repo OCR reader 92.5%; old GPU VLM 97.5%).
+- Stage 1 seconds per 4-page sheet (measured, no cache): 61.7, 59.3; Student_3/4 60.0 / 71.1 (cached pages keep
+  their measured time). Laptop was 155 s.
+- Grading did not start: cell 2 re-cloned the repo with `rm -rf`, which deleted `models/` incl. llama-server.
+  Fix: `MODELS_DIR` env (notebook: /kaggle/working/models, outside the repo); cell 2 updates in place; a missing
+  llama-server is now downloaded on first use like the GGUFs. Tests: 140 passing.
+
 ### MCQ parser fix (2026-12-06), from Kaggle `--show` on Student_3/4
 - OCR text was mostly right; the PARSER lost the letters:
   - Student_3: first clean cell is "2.A", so the counter started at 2, but the line above ("1.3") took slot 2 and

@@ -46,6 +46,17 @@ production, open-source models only, no vector database. Newest entries first.
 
 ## Log
 
+### MCQ parser fix (2026-12-06), from Kaggle `--show` on Student_3/4
+- OCR text was mostly right; the PARSER lost the letters:
+  - Student_3: first clean cell is "2.A", so the counter started at 2, but the line above ("1.3") took slot 2 and
+    shifted every answer by one (2/20). Now the counter starts at first-clean minus its position, and a read
+    number within +-1 of the expected one re-syncs the sequence.
+  - Student_4: two-column MCQs ("1.B 11.B"); only one answer per line was parsed (7/20, Q11-20 lost). Lines with
+    2+ "number letter" cells are split and each column is numbered on its own. "IS" -> 15, "ig" -> 19.
+- On the real OCR lines (as unit tests): Student_3 17/20 (3 left are OCR misreads: "1.3", "A5.", "20."),
+  Student_4 20/20. Kaggle re-measure on Student_1-4: pending (`mcq_ablation.py --limit 4`, cached pages).
+- Tests: 138 passing (MOCK).
+
 ### Kaggle run 2026-12-06: MCQ ablation (cell 9b), Student_1-4, 80 letters
 | Source | Student_1 | Student_2 | Student_3 | Student_4 | Total |
 |---|---|---|---|---|---|

@@ -385,3 +385,44 @@ def test_other_paddle_errors_are_not_swallowed(monkeypatch):
     reader = ocr.PaddleReader(enable_mkldnn=True)
     with pytest.raises(ValueError):
         reader._predict("det", None, 1)
+
+
+# ------------------------------------- MCQ parser on REAL OCR lines (Kaggle 2026-12-06, cell 9b --show)
+def _page(texts: list[str]) -> list[Line]:
+    return [line(t, 40 * i) for i, t in enumerate(texts, 1)]
+
+
+STUDENT_3_LINES = ["1.3", "2.A", "3.D", "4.C", "5. B", "6.D", "7.A", "8.A", "g.C", "10. B", "11.B", "2C", "13.B",
+                   "14.C", "A5.", "A6.C", "17.A", "18.C", "19. A", "20.", "totaly : 3 pages", "①/3"]
+STUDENT_3_TRUTH = dict(zip(range(1, 21), "DADCBDAACBBCBCDCACAD"))
+STUDENT_4_LINES = ["Answer all Question", "1.B 11.B", "2. A 12.C", "3.A 13.B", "4. A 14.C", "S.B IS .B",
+                   "6.C 16.C", "7.A 17.A", "8.C 18.C", "9 . A ig. B", "10.B 20. B", "Answer cll Qvestion",
+                   "21. Superuised Learning is the machine Laearning algorthm",
+                   "in which dataset is laibed for the modet so that It have", "has the target to predict."]
+STUDENT_4_TRUTH = dict(zip(range(1, 21), "BAAABCACABBCBCBCACBB"))
+
+
+def test_student_3_no_shift_after_a_misread_first_line():
+    got = ocr_mcq_letters(_page(STUDENT_3_LINES), list(range(1, 21)))
+    right = sum(got.get(q) == v for q, v in STUDENT_3_TRUTH.items())
+    assert right >= 16, got  # was 2/20: every answer shifted by one question
+    assert got[2] == "A" and got[12] == "C" and got[19] == "A"
+
+
+def test_student_4_two_column_mcqs():
+    got = ocr_mcq_letters(_page(STUDENT_4_LINES), list(range(1, 21)))
+    assert got == STUDENT_4_TRUTH  # was 7/20: one answer per line, Q11-20 lost
+
+
+def test_single_column_corrections_still_work():
+    lines = _page(["QCM", "1. B", "2 A", "3. A", "4. A", "5. B", "6. B C", "7. A", "14. B C"])
+    got = ocr_mcq_letters(lines, list(range(1, 21)))
+    assert got[6] == "C" and got[1] == "B" and got[2] == "A"
+
+
+def test_answer_text_lines_are_not_cells():
+    from src.mcq import _cells
+
+    assert _cells("21. Supervised learning uses a dataset") == ["21. Supervised learning uses a dataset"]
+    assert _cells("D, All of the mentioned") == ["D, All of the mentioned"]
+    assert _cells("1.B 11.B") == ["1.B", "11.B"]

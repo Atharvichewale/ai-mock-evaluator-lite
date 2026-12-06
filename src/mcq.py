@@ -16,8 +16,8 @@ from src.schemas import Line
 
 log = logging.getLogger(__name__)
 
-LEADING_NUM_RE = re.compile(r"^[^0-9A-Za-z]{0,2}([0-9SIlO]{1,2})(?=[^0-9A-Za-z]|[A-Da-d]|$)")
-DIGIT_FIX = str.maketrans({"S": "5", "I": "1", "l": "1", "O": "0"})
+LEADING_NUM_RE = re.compile(r"^[^0-9A-Za-z]{0,2}([0-9SIlOig]{1,2})(?=[^0-9A-Za-z]|[A-Da-d]|$)")
+DIGIT_FIX = str.maketrans({"S": "5", "I": "1", "l": "1", "O": "0", "i": "1", "g": "9"})  # "ig" -> 19
 # Circled numbers (1)-(20) that students draw, as OCR returns them: U+2460..U+2473
 CIRCLED = {chr(0x2460 + i): f"{i + 1}." for i in range(20)}
 
@@ -62,40 +62,82 @@ def _leading_number(text: str) -> tuple[int | None, str]:
     return (int(raw) if raw.isdigit() else None), text.strip()[m.end():]
 
 
+# A "number letter" cell inside a line: "1.B", "2. A", "IS .B" (15), "ig. B" (19), "12C". Used to split
+# two-column MCQ lines ("1.B 11.B") into cells; single cells keep the full letter rules of choice_from_text.
+CELL_RE = re.compile(r"(?<![A-Za-z0-9])([0-9SIlOig]{1,2})\s*[.,:)\-]?\s*(?=[A-Da-d](?![A-Za-z]))")
+
+
+def _cells(text: str) -> list[str]:
+    """Split a line into "number letter" cells when it holds two or more (multi-column MCQ layout)."""
+    starts = [m.start() for m in CELL_RE.finditer(text)]
+    if len(starts) < 2:
+        return [text]
+    return [text[a:b].strip() for a, b in zip(starts, [*starts[1:], len(text)])]
+
+
+def _parse_cell(text: str, ln: Line) -> tuple[int | None, str | None, Line] | None:
+    num, rest = _leading_number(text)
+    rest = rest.replace("[", " ").replace("]", " ").replace("|", " ")  # boxed letters: [C], |C|
+    letter = choice_from_text(rest, numbered=num is not None)
+    if num is None and (letter is None or len(text) > 6):
+        return None
+    return num, letter, ln
+
+
+def _assign_sequence(items: list[tuple[int | None, str | None, Line]], valid: set[int], top: int
+                     ) -> dict[int, tuple[str, Line]]:
+    """Number one column of MCQ cells by ORDER, re-synced by OCR'd numbers that fit the sequence.
+
+    The counter starts at the first clean "number letter" cell minus its position, so lines above it
+    (e.g. "1.3" with the letter misread) keep their own slot instead of shifting every later answer by one.
+    A read number within +-1 of the expected one wins (re-sync); others are OCR misreads ("2C" for 12).
+    """
+    first = next((i for i, (n, letter, _) in enumerate(items) if n in valid and letter), None)
+    if first is None:
+        return {}
+    out: dict[int, tuple[str, Line]] = {}
+    expected = max(min(valid), items[first][0] - first)  # type: ignore[operator]
+    for num, letter, ln in items:
+        fits = num is not None and num in valid and abs(num - expected) <= 1 and num not in out
+        q = num if fits else expected
+        if q > top:
+            break
+        if letter and q in valid and q not in out:
+            out[q] = (letter, ln)
+        expected = q + 1
+    return out
+
+
 def ocr_mcq_lines(lines: list[Line], mcq_numbers: list[int]) -> dict[int, tuple[str, Line]]:
     """Read "n. X" lines on ONE page. Returns {question_no: (letter, line it was read from)}.
 
     Numbers come from line order, corrected by OCR'd numbers: handwritten numbers are often misread
     ("S." for 5, "IS" for 15) while the letter is fine, and students write the MCQs top to bottom, so the
-    sequence position is the reliable signal. A page only counts as an MCQ page if at least 4 lines parse
-    as a clean "number letter" pair.
+    sequence position is the reliable signal. Lines holding several "number letter" cells ("1.B 11.B", a
+    two-column layout) are split into cells and each column is numbered on its own. A page only counts as an
+    MCQ page if at least 4 cells parse as a clean "number letter" pair.
     """
     if not mcq_numbers:
         return {}
     valid, top = set(mcq_numbers), max(mcq_numbers)
-    parsed: list[tuple[int | None, str | None, Line]] = []
+    columns: list[list[tuple[int | None, str | None, Line]]] = []
     for ln in sorted(lines, key=lambda x: x.bbox.y0):
-        text = ln.text.strip()
+        text = _uncircle(ln.text.strip())
         if not text:
             continue
-        num, rest = _leading_number(text)
-        rest = rest.replace("[", " ").replace("]", " ").replace("|", " ")  # boxed letters: [C], |C|
-        letter = choice_from_text(rest, numbered=num is not None)
-        if num is None and (letter is None or len(text) > 6):
-            continue
-        parsed.append((num, letter, ln))
-    clean = [n for n, letter, _ in parsed if n in valid and letter]
-    if len(clean) < 4:
+        for k, cell in enumerate(_cells(text)):
+            parsed = _parse_cell(cell, ln)
+            if parsed is None:
+                continue
+            while len(columns) <= k:
+                columns.append([])
+            columns[k].append(parsed)
+    if sum(1 for col in columns for n, letter, _ in col if n in valid and letter) < 4:
         return {}
     out: dict[int, tuple[str, Line]] = {}
-    expected = clean[0]
-    for num, letter, ln in parsed:
-        q = num if num is not None and num in valid and expected <= num <= expected + 1 else expected
-        if q > top or (num is not None and num > top and num != q):
-            break
-        if letter and q in valid:
-            out[q] = (letter, ln)
-        expected = q + 1
+    for col in columns:
+        for q, v in _assign_sequence(col, valid, top).items():
+            out.setdefault(q, v)
     return out
 
 

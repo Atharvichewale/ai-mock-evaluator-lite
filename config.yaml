@@ -84,7 +84,8 @@ ocr:
                                 # applied only when the paper is brighter than this (scans), not grey photos
   max_side: 2000                # downscale pages before OCR (speed); bboxes are mapped back to page size
   low_confidence: 0.80          # lines below this go to TrOCR
-  enable_mkldnn: null           # null = auto: oneDNN on Linux (faster), off on Windows (Paddle 3.3 PIR crash)
+  enable_mkldnn: null           # null = off. Paddle 3.3 + oneDNN crashes (PIR ConvertPirAttribute2RuntimeAttribute)
+                                # on Windows AND on Kaggle Linux (2026-12-06); on that error the reader reloads without it
   row_reading: true             # ALSO read short rows ("6.  B") as one crop each, like the old repo (MCQ answers).
                                 # Segment-only reading gave 43.8% MCQ letters on the laptop (old repo: 92.5%)
   row_max_width: 0.45           # share of the page width; wider rows are answer text, not MCQ rows

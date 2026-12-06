@@ -339,3 +339,49 @@ def test_trocr_skips_mcq_rows_and_is_capped(settings):
     page = PreparedPage(index=0, display=img, enhanced=img, angle=0.0, ink_ratio=0.01, is_blank=False)
     reader.read(page)
     assert rec.seen == 5
+
+
+# ------------------------------------------------- Paddle oneDNN crash (Kaggle Linux, 2026-12-06)
+def test_mkldnn_auto_is_off_everywhere():
+    from src.ocr import mkldnn_enabled
+
+    assert mkldnn_enabled(None) is False and mkldnn_enabled(True) is True
+
+
+def test_paddle_reader_reloads_without_onednn_on_pir_crash(monkeypatch):
+    from src import ocr
+
+    class Mod:
+        def __init__(self, mkldnn):
+            self.mkldnn = mkldnn
+
+        def predict(self, data, batch_size=1):
+            if self.mkldnn:
+                raise NotImplementedError("(Unimplemented) ConvertPirAttribute2RuntimeAttribute not support "
+                                          "[pir::ArrayAttribute<pir::DoubleAttribute>]")
+            return [{"ok": True}]
+
+    class FakePaddle:
+        TextDetection = TextRecognition = staticmethod(lambda model_name, device, enable_mkldnn: Mod(enable_mkldnn))
+
+    monkeypatch.setattr(ocr, "paddleocr_module", lambda: FakePaddle)
+    reader = ocr.PaddleReader(enable_mkldnn=True)
+    assert reader.mkldnn is True
+    assert reader._predict("det", None, 1) == [{"ok": True}]
+    assert reader.mkldnn is False  # reloaded once, stays off
+
+
+def test_other_paddle_errors_are_not_swallowed(monkeypatch):
+    from src import ocr
+
+    class Bad:
+        def predict(self, data, batch_size=1):
+            raise ValueError("bad image")
+
+    class FakePaddle:
+        TextDetection = TextRecognition = staticmethod(lambda model_name, device, enable_mkldnn: Bad())
+
+    monkeypatch.setattr(ocr, "paddleocr_module", lambda: FakePaddle)
+    reader = ocr.PaddleReader(enable_mkldnn=True)
+    with pytest.raises(ValueError):
+        reader._predict("det", None, 1)

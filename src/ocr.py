@@ -234,9 +234,18 @@ def paddleocr_module():  # noqa: ANN201 - returns the paddleocr module
 
 
 def mkldnn_enabled(setting: bool | None) -> bool:
-    """oneDNN on CPU: faster on Linux, but Paddle 3.3 on Windows crashes in the PIR executor
-    ("ConvertPirAttribute2RuntimeAttribute not support"), so `null` (auto) turns it off there."""
-    return (sys.platform != "win32") if setting is None else setting
+    """oneDNN on CPU. Paddle 3.3 crashes in the PIR executor with oneDNN on BOTH Windows (laptop, 2026-12-03)
+    and Linux (Kaggle CPU, 2026-12-06): "ConvertPirAttribute2RuntimeAttribute not support
+    [pir::ArrayAttribute<pir::DoubleAttribute>]" at the first detection. `null` (auto) therefore means OFF;
+    set `ocr.enable_mkldnn: true` only after checking your Paddle build (the reader falls back on this error)."""
+    return False if setting is None else setting
+
+
+ONEDNN_ERROR = "ConvertPirAttribute2RuntimeAttribute"
+
+
+def is_onednn_error(exc: BaseException) -> bool:
+    return ONEDNN_ERROR in str(exc) or "onednn" in str(exc).lower()
 
 
 class PaddleReader:
@@ -252,11 +261,26 @@ class PaddleReader:
         self.det_model = det_model or "PP-OCRv5_mobile_det"
         self.whiten_above = whiten_above
         self.row_reading, self.row_max_width = row_reading, row_max_width
-        mkldnn = mkldnn_enabled(enable_mkldnn)
+        self._load(mkldnn_enabled(enable_mkldnn))
+        self.name = f"paddleocr:{self.det_model}+{self.rec_model}"
+
+    def _load(self, mkldnn: bool) -> None:
+        paddleocr = paddleocr_module()
+        self.mkldnn = mkldnn
         self.det = paddleocr.TextDetection(model_name=self.det_model, device="cpu", enable_mkldnn=mkldnn)
         self.rec = paddleocr.TextRecognition(model_name=self.rec_model, device="cpu", enable_mkldnn=mkldnn)
-        self.name = f"paddleocr:{self.det_model}+{self.rec_model}"
         log.info("Loaded PaddleOCR modules (det=%s, rec=%s, mkldnn=%s)", self.det_model, self.rec_model, mkldnn)
+
+    def _predict(self, module: str, data: Any, batch_size: int) -> list[Any]:
+        """Run det/rec; on the Paddle oneDNN crash, reload once without oneDNN and retry (never silently wrong)."""
+        try:
+            return list(getattr(self, module).predict(data, batch_size=batch_size))
+        except Exception as exc:  # noqa: BLE001
+            if not (self.mkldnn and is_onednn_error(exc)):
+                raise
+            log.warning("PaddleOCR oneDNN crash (%s) - reloading with enable_mkldnn=False", str(exc)[:120])
+            self._load(False)
+            return list(getattr(self, module).predict(data, batch_size=batch_size))
 
     def read(self, image: Image.Image, *, hint: dict[str, Any] | None = None) -> list[Line]:
         return self.read_page(image, hint=hint)[0]
@@ -270,7 +294,7 @@ class PaddleReader:
                 gray[gray > self.whiten_above] = 255        # photo the cut lands in the paper texture and
                 img = cv2.cvtColor(gray, cv2.COLOR_GRAY2RGB)  # breaks lines apart / loses whole lines
         quads: list[np.ndarray] = []
-        for res in self.det.predict(img, batch_size=1):
+        for res in self._predict("det", img, 1):
             data = res if "dt_polys" in res else res.json.get("res", {})
             quads.extend(as_quad(poly) for poly in data.get("dt_polys", []))
         quads = drop_specks(quads)
@@ -288,7 +312,7 @@ class PaddleReader:
         pad = 4
         crops += [img[max(0, b.y0 - pad): b.y1 + pad + 1, max(0, b.x0 - pad): b.x1 + pad + 1] for b in row_boxes]
         seg: list[tuple[str, float]] = []
-        for res in self.rec.predict(crops, batch_size=16):
+        for res in self._predict("rec", crops, 16):
             data = res if "rec_text" in res else res.json.get("res", {})
             seg.append((str(data.get("rec_text", "")).strip(), min(max(float(data.get("rec_score", 0.0)), 0.0), 1.0)))
         row_read, seg = seg[len(quads):], seg[: len(quads)]

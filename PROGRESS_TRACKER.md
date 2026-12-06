@@ -46,6 +46,15 @@ production, open-source models only, no vector database. Newest entries first.
 
 ## Log
 
+### Kaggle run 2026-12-06 (cells 9b, 10): E-L1 Paddle oneDNN crash on Linux
+- Both `scripts/mcq_ablation.py` and `scripts/benchmark.py` stopped at the first page:
+  `NotImplementedError: ConvertPirAttribute2RuntimeAttribute not support [pir::ArrayAttribute<pir::DoubleAttribute>]`
+  (onednn_instruction.cc) in `TextDetection.predict`. Same Paddle 3.3 PIR bug as on the Windows laptop; the
+  "auto" setting had turned oneDNN ON for Linux ("to confirm on Kaggle" - now confirmed: it crashes).
+- Fix: `ocr.enable_mkldnn: null` now means OFF on every OS; if oneDNN is forced on and this error appears, the
+  reader reloads det/rec without oneDNN once and retries (other errors are still raised). No numbers yet.
+- Re-run: pull, then cells 9b and 10 (no re-download needed).
+
 ### Next Kaggle run (6b) - checklist
 1. Cells 1-5 (download now also fetches `qwen3-4b-instruct-q4_0`). The page cache is version 3: pages are re-read.
 2. Cell 9b `scripts/mcq_ablation.py --limit 4`: paste the table (`final` should be far above 43.8%).

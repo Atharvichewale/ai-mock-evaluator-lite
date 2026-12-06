@@ -25,7 +25,7 @@ from PIL import Image
 
 from src.config import Settings
 from src.preprocess import INK_THRESHOLD
-from src.geometry import as_quad, drop_specks, group_segments, quad_bbox, warp_quad
+from src.geometry import as_quad, drop_specks, group_segments, merge_rows, quad_bbox, warp_quad
 from src.schemas import BBox, Line
 
 log = logging.getLogger(__name__)
@@ -35,6 +35,14 @@ class LineReader(Protocol):
     name: str
 
     def read(self, image: Image.Image, *, hint: dict[str, Any] | None = None) -> list[Line]: ...
+
+
+def read_page(reader: LineReader, image: Image.Image, hint: dict[str, Any] | None = None
+              ) -> tuple[list[Line], list[Line]]:
+    """(lines, short rows) from any reader; readers without row reading return no rows."""
+    if hasattr(reader, "read_page"):
+        return reader.read_page(image, hint=hint)  # type: ignore[attr-defined]
+    return reader.read(image, hint=hint), []
 
 
 # --------------------------------------------------------------- OpenCV lines
@@ -124,6 +132,10 @@ class MockReader:
             conf = round(0.62 + 0.16 * u, 3) if u < 0.25 else round(0.82 + 0.17 * u, 3)
             lines.append(Line(text=text, bbox=box, confidence=conf, source="ocr", ocr_text=text, ocr_confidence=conf))
         return lines
+
+    def read_page(self, image: Image.Image, *, hint: dict[str, Any] | None = None) -> tuple[list[Line], list[Line]]:
+        lines = self.read(image, hint=hint)
+        return lines, [ln.model_copy() for ln in lines if len(ln.text) <= 12]
 
 
 # ------------------------------------------------------------ PaddleOCR import
@@ -234,11 +246,12 @@ class PaddleReader:
 
     def __init__(self, lang: str = "en", det_model: str | None = "PP-OCRv5_mobile_det",
                  rec_model: str | None = None, whiten_above: int | None = None,
-                 enable_mkldnn: bool | None = None) -> None:
+                 enable_mkldnn: bool | None = None, row_reading: bool = True, row_max_width: float = 0.45) -> None:
         paddleocr = paddleocr_module()
         self.rec_model = rec_model or ("en_PP-OCRv5_mobile_rec" if lang == "en" else "PP-OCRv5_mobile_rec")
         self.det_model = det_model or "PP-OCRv5_mobile_det"
         self.whiten_above = whiten_above
+        self.row_reading, self.row_max_width = row_reading, row_max_width
         mkldnn = mkldnn_enabled(enable_mkldnn)
         self.det = paddleocr.TextDetection(model_name=self.det_model, device="cpu", enable_mkldnn=mkldnn)
         self.rec = paddleocr.TextRecognition(model_name=self.rec_model, device="cpu", enable_mkldnn=mkldnn)
@@ -246,6 +259,10 @@ class PaddleReader:
         log.info("Loaded PaddleOCR modules (det=%s, rec=%s, mkldnn=%s)", self.det_model, self.rec_model, mkldnn)
 
     def read(self, image: Image.Image, *, hint: dict[str, Any] | None = None) -> list[Line]:
+        return self.read_page(image, hint=hint)[0]
+
+    def read_page(self, image: Image.Image, *, hint: dict[str, Any] | None = None) -> tuple[list[Line], list[Line]]:
+        """Segment-level lines (slanted handwriting) + whole-crop SHORT rows (MCQ answers such as "6.  B")."""
         img = np.array(image.convert("RGB"))
         if self.whiten_above is not None:  # push faint bleed-through to white (config ocr.whiten_above) ...
             gray = cv2.cvtColor(img, cv2.COLOR_RGB2GRAY)
@@ -258,14 +275,23 @@ class PaddleReader:
             quads.extend(as_quad(poly) for poly in data.get("dt_polys", []))
         quads = drop_specks(quads)
         if not quads:
-            return []
+            return [], []
+        h, w = img.shape[:2]
+        boxes = [quad_bbox(q, w, h) for q in quads]
+        # Short rows (centre-merged, axis-aligned): recognised as ONE crop, like the old repo. A lone "B" or
+        # "6." crop is read badly by a line recogniser; "6.  B" in one crop is read well.
+        row_idx = [r for r in merge_rows(boxes) if self.row_reading
+                   and (BBox.union([boxes[i] for i in r]).x1 - BBox.union([boxes[i] for i in r]).x0) <= self.row_max_width * w]
         # recognise every segment on its own upright (perspective-warped) crop, then join segments into lines
         crops = [warp_quad(img, q) for q in quads]
+        row_boxes = [BBox.union([boxes[i] for i in r]) for r in row_idx]
+        pad = 4
+        crops += [img[max(0, b.y0 - pad): b.y1 + pad + 1, max(0, b.x0 - pad): b.x1 + pad + 1] for b in row_boxes]
         seg: list[tuple[str, float]] = []
         for res in self.rec.predict(crops, batch_size=16):
             data = res if "rec_text" in res else res.json.get("res", {})
             seg.append((str(data.get("rec_text", "")).strip(), min(max(float(data.get("rec_score", 0.0)), 0.0), 1.0)))
-        h, w = img.shape[:2]
+        row_read, seg = seg[len(quads):], seg[: len(quads)]
         lines = []
         for row in group_segments(quads):
             parts = [seg[i] for i in row if seg[i][0]]
@@ -274,11 +300,13 @@ class PaddleReader:
             text = " ".join(t for t, _ in parts)
             weight = sum(len(t) for t, _ in parts)
             conf = sum(len(t) * c for t, c in parts) / weight if weight else 0.0
-            bbox = BBox.union([quad_bbox(quads[i], w, h) for i in row])
+            bbox = BBox.union([boxes[i] for i in row])
             polys = [[[round(float(x)), round(float(y))] for x, y in quads[i]] for i in row]
             lines.append(Line(text=text, bbox=bbox, confidence=conf, source="ocr", ocr_text=text,
                               ocr_confidence=conf, polys=polys))
-        return lines
+        rows = [Line(text=t, bbox=b, confidence=c, source="ocr", ocr_text=t, ocr_confidence=c)
+                for b, (t, c) in zip(row_boxes, row_read) if t]
+        return lines, rows
 
 
 def get_line_reader(settings: Settings) -> LineReader | None:
@@ -289,7 +317,7 @@ def get_line_reader(settings: Settings) -> LineReader | None:
     if settings.ocr.backend == "none":
         return None
     return PaddleReader(settings.ocr.lang, settings.ocr.det_model, settings.ocr.rec_model, settings.ocr.whiten_above,
-                        settings.ocr.enable_mkldnn)
+                        settings.ocr.enable_mkldnn, settings.ocr.row_reading, settings.ocr.row_max_width)
 
 
 # ------------------------------------------------------------- orientation

@@ -85,6 +85,9 @@ ocr:
   max_side: 2000                # downscale pages before OCR (speed); bboxes are mapped back to page size
   low_confidence: 0.80          # lines below this go to TrOCR
   enable_mkldnn: null           # null = auto: oneDNN on Linux (faster), off on Windows (Paddle 3.3 PIR crash)
+  row_reading: true             # ALSO read short rows ("6.  B") as one crop each, like the old repo (MCQ answers).
+                                # Segment-only reading gave 43.8% MCQ letters on the laptop (old repo: 92.5%)
+  row_max_width: 0.45           # share of the page width; wider rows are answer text, not MCQ rows
 
 trocr:
   enabled: true
@@ -94,6 +97,7 @@ trocr:
   batch_size: 8
   accept_margin: 0.0            # keep TrOCR text if its confidence >= OCR confidence + margin
   still_unreadable: 0.50        # after TrOCR, below this the line is "unreadable" (VLM candidate)
+  max_lines_per_page: 12        # TrOCR ~8 s/line on 4 cores: lowest-confidence lines first; MCQ rows never go to TrOCR
 
 vlm:                            # optional, OFF by default, only for lines still unreadable
   enabled: false
@@ -181,7 +185,9 @@ grader:
 
 mcq:
   enabled: true
-  sources: [ocr]                # OCR "number letter" lines (old repo run #3: 92.5%); vote if more sources are added
+  sources: [rows, lines]        # rows = short rows read as one crop (old repo's reader, run #3: 92.5%);
+                                # lines = segment-level lines re-joined by row centre. Compare: scripts/mcq_ablation.py
+  strategy: priority            # priority = first source that read a letter wins | vote = majority, ties -> order
 
 cost:                           # defaults for scripts/estimate_cost.py
   sheets_per_month: 5000

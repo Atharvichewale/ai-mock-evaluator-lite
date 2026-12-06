@@ -137,3 +137,29 @@ def group_segments(quads: list[np.ndarray], tolerance: float = 0.5, overlap: flo
             best[1].append(i)
     rows.sort(key=lambda r: float(quads[r[0]][:, 1].mean()))
     return rows
+
+
+def merge_rows(boxes: list[BBox], tolerance: float = 0.5) -> list[list[int]]:
+    """Group boxes into rows by vertical CENTRE (the old repo's rule); returns indices, left to right.
+
+    A box joins the current row when its centre is within `tolerance` x min(row height, box height) of the
+    row's mean centre. Used for short rows such as MCQ answers ("6.  B"): the number and the letter are
+    separate detections, often of very different heights, and `group_segments` (facing edges, made for long
+    slanted lines) can leave them apart. Whole-row crops are then recognised in one piece, as in the old repo
+    (old run #3: 92.5% of MCQ letters read with this reader alone).
+    """
+    rows: list[list[int]] = []
+    for i in sorted(range(len(boxes)), key=lambda k: (boxes[k].y0 + boxes[k].y1) / 2):
+        b = boxes[i]
+        cy, bh = (b.y0 + b.y1) / 2, max(1, b.y1 - b.y0)
+        if rows:
+            row = rows[-1]
+            row_cy = sum((boxes[r].y0 + boxes[r].y1) / 2 for r in row) / len(row)
+            row_h = sum(max(1, boxes[r].y1 - boxes[r].y0) for r in row) / len(row)
+            if abs(cy - row_cy) <= tolerance * min(row_h, bh):
+                row.append(i)
+                continue
+        rows.append([i])
+    for row in rows:
+        row.sort(key=lambda k: boxes[k].x0)
+    return rows

@@ -242,3 +242,100 @@ def test_crop_line_warps_along_quads():
     out = crop_line(img, BBox(x0=0, y0=0, x1=399, y1=199), polys=[[[10, 10], [210, 30], [210, 70], [10, 50]]],
                     quad_pad=0)
     assert abs(out.width - 201) <= 2 and abs(out.height - 40) <= 2
+
+
+# ------------------------------------------------------- MCQ reading fix (2026-12-06)
+def small(text: str, x0: int, y0: int, h: int, w: int = 40) -> Line:
+    return Line(text=text, bbox=BBox(x0=x0, y0=y0, x1=x0 + w, y1=y0 + h), confidence=0.9, ocr_text=text,
+                ocr_confidence=0.9)
+
+
+def split_mcq_page() -> list[Line]:
+    """Rows written as "n.  X" where OCR split the number and the letter into two lines; the letter is taller
+    and sits slightly higher, so sorting by top edge puts it BEFORE its number."""
+    letters = "DCBABBB"
+    out = []
+    for i, letter in enumerate(letters, 1):
+        y = 100 * i
+        out.append(small(f"{i}.", 10, y + 6, 24))       # small number
+        out.append(small(letter, 120, y, 36))           # taller letter, top edge above the number's
+    return out
+
+
+def test_split_number_and_letter_shifted_answers_before_the_fix():
+    lines = split_mcq_page()
+    raw = ocr_mcq_letters(lines, list(range(1, 21)))
+    truth = dict(enumerate("DCBABBB", 1))
+    assert sum(raw.get(q) == v for q, v in truth.items()) < 4  # the old failure: letters land on the wrong question
+
+
+def test_join_split_lines_restores_mcq_rows():
+    from src.mcq import join_split_lines
+
+    joined = join_split_lines(split_mcq_page())
+    assert [ln.text for ln in joined][:3] == ["1. D", "2. C", "3. B"]
+    assert ocr_mcq_letters(joined, list(range(1, 21))) == dict(enumerate("DCBABBB", 1))
+
+
+def test_join_split_lines_keeps_separate_rows_apart():
+    from src.mcq import join_split_lines
+
+    lines = [line("21. Supervised learning uses labels", 10), line("with known outputs", 50)]
+    assert [ln.text for ln in join_split_lines(lines)] == [ln.text for ln in lines]
+
+
+def test_merge_rows_groups_by_centre():
+    from src.geometry import merge_rows
+
+    boxes = [BBox(x0=120, y0=100, x1=160, y1=136), BBox(x0=10, y0=106, x1=50, y1=130),
+             BBox(x0=10, y0=206, x1=50, y1=230)]
+    assert merge_rows(boxes) == [[1, 0], [2]]  # left to right within a row
+
+
+def test_rows_source_wins_and_votes_are_kept():
+    rows = [line(f"{i}. {c}", 40 * i, x0=10) for i, c in enumerate("DCBA", 1)]
+    lines = [line(f"{i}. {c}", 40 * i, x0=10) for i, c in enumerate("DCBC", 1)]  # Q4 misread in the lines
+    page = PageReading(image_hash="h", width=1000, height=1400, lines=lines, rows=rows)
+    _, answers, _ = assign_questions([page], expected=set(range(1, 21)), mcq_numbers=list(range(1, 21)))
+    assert answers[4].mcq_letter == "A"
+    assert answers[4].mcq_votes == {"rows": "A", "lines": "C"}
+    _, answers, _ = assign_questions([page], expected=set(range(1, 21)), mcq_numbers=list(range(1, 21)),
+                                     mcq_sources=["lines", "rows"])
+    assert answers[4].mcq_letter == "C"
+
+
+def test_lines_fill_gaps_when_rows_are_missing():
+    lines = [line(f"{i}. {c}", 40 * i) for i, c in enumerate("DCBA", 1)]
+    page = PageReading(image_hash="h", width=1000, height=1400, lines=lines, rows=[])
+    _, answers, _ = assign_questions([page], expected=set(range(1, 21)), mcq_numbers=list(range(1, 21)))
+    assert {q: answers[q].mcq_letter for q in range(1, 5)} == dict(enumerate("DCBA", 1))
+
+
+@pytest.mark.parametrize("text,ok", [("6. B", True), ("(12) [C]", True), ("S. D", True), ("② A", True),
+                                     ("6. B C", False), ("21. Supervised learning", False), ("A cat", False)])
+def test_looks_like_mcq(text, ok):
+    from src.transcribe import looks_like_mcq
+
+    assert looks_like_mcq(text) is ok
+
+
+def test_trocr_skips_mcq_rows_and_is_capped(settings):
+    class Rec:
+        name = "fake-trocr"
+
+        def __init__(self):
+            self.seen = 0
+
+        def read(self, crops, lines):
+            self.seen += len(crops)
+            return [("x", 0.0) for _ in crops]
+
+    lines = [line("6. B", 10, conf=0.3)] + [line(f"word {i}", 50 + 40 * i, conf=0.5) for i in range(20)]
+    rec = Rec()
+    settings.trocr.max_lines_per_page = 5
+    reader = PageReader(settings, line_reader=FakeOcr(lines), trocr=rec, vlm=None,
+                        cache=JsonCache(settings.resolve(settings.paths.cache_dir), "pages"))
+    img = Image.new("RGB", (1000, 1400), "white")
+    page = PreparedPage(index=0, display=img, enhanced=img, angle=0.0, ink_ratio=0.01, is_blank=False)
+    reader.read(page)
+    assert rec.seen == 5

@@ -49,7 +49,7 @@ def reading_fingerprint(settings: Settings) -> str:
         "ocr": settings.ocr.model_dump(),
         "trocr": settings.trocr.model_dump(),
         "vlm": settings.vlm.model_dump() if settings.vlm.enabled else {"enabled": False},
-        "version": 2,  # bump when the reading code changes in a way that alters results
+        "version": 3,  # bump when the reading code changes in a way that alters results
     }
     return hashlib.sha256(json.dumps(parts, sort_keys=True, default=str).encode()).hexdigest()[:12]
 

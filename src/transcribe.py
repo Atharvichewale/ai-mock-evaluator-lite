@@ -31,8 +31,8 @@ from PIL import Image
 
 from src.cache import JsonCache, image_hash, page_cache
 from src.config import ROOT_DIR, Settings, get_settings, setup_logging
-from src.mcq import _uncircle, choice_from_text, ocr_mcq_lines
-from src.ocr import LineReader, get_line_reader, get_orientation_fn
+from src.mcq import _uncircle, choice_from_text, join_split_lines, ocr_mcq_lines
+from src.ocr import LineReader, get_line_reader, get_orientation_fn, read_page
 from src.geometry import crop_line
 from src.preprocess import PreparedPage, prepare_sheet
 from src.recognizers import LineRecognizer, get_trocr, get_vlm_recognizer
@@ -53,6 +53,14 @@ def leading_question_number(text: str) -> int | None:
     """The question number a line starts with, or None."""
     m = QNUM_RE.match(_uncircle(text))
     return int(m.group(1) or m.group(2)) if m else None
+
+
+MCQ_LINE_RE = re.compile(r"^\W{0,2}[0-9SIlO]{1,2}\W{0,3}\s*[\[(|]?\s*[A-Da-d]{1,2}\s*[\])|]?\W{0,2}$")
+
+
+def looks_like_mcq(text: str) -> bool:
+    """A short "number letter" line such as "6. B", "(12) [C]" or "S. D" (no TrOCR needed)."""
+    return bool(MCQ_LINE_RE.match(_uncircle(text).strip()))
 
 
 def strip_question_number(text: str) -> str:
@@ -87,11 +95,12 @@ class PageReader:
         w, h = page.display.size
         reading = PageReading(image_hash=key, width=w, height=h, blank=page.is_blank, reader=self.names)
         if not page.is_blank and self.line_reader is not None:
-            reading.lines, reading.seconds = self._read_lines(page, hint)
+            reading.lines, reading.rows, reading.seconds = self._read_lines(page, hint)
         self.cache.put(key, reading)
         return reading, False
 
-    def _read_lines(self, page: PreparedPage, hint: dict[str, Any] | None) -> tuple[list[Line], dict[str, float]]:
+    def _read_lines(self, page: PreparedPage, hint: dict[str, Any] | None
+                    ) -> tuple[list[Line], list[Line], dict[str, float]]:
         cfg, seconds = self.settings, {"ocr": 0.0, "trocr": 0.0, "vlm": 0.0}
         image = page.enhanced
         scale = min(1.0, cfg.ocr.max_side / max(image.size))
@@ -99,16 +108,20 @@ class PageReader:
             (round(image.width * scale), round(image.height * scale)), Image.Resampling.LANCZOS)
 
         t = time.perf_counter()
-        lines = self.line_reader.read(ocr_image, hint=hint)  # type: ignore[union-attr]
+        lines, rows = read_page(self.line_reader, ocr_image, hint)  # type: ignore[arg-type]
         seconds["ocr"] = time.perf_counter() - t
         if scale != 1.0:
-            for ln in lines:
+            for ln in [*lines, *rows]:
                 b = ln.bbox
                 ln.bbox = BBox(x0=int(b.x0 / scale), y0=int(b.y0 / scale),
                                x1=min(image.width - 1, int(b.x1 / scale)), y1=min(image.height - 1, int(b.y1 / scale)))
                 ln.polys = [[[round(x / scale), round(y / scale)] for x, y in quad] for quad in ln.polys]
 
-        if self.trocr and (low := [ln for ln in lines if ln.confidence < cfg.ocr.low_confidence]):
+        # TrOCR only on low-confidence lines that are not MCQ answers ("6. B" is cheap to read with the rows and
+        # costs ~8 s per line on 4 cores in TrOCR), capped per page so one messy page cannot take minutes.
+        low = [ln for ln in lines if ln.confidence < cfg.ocr.low_confidence and not looks_like_mcq(ln.text)]
+        low = sorted(low, key=lambda ln: ln.confidence)[: cfg.trocr.max_lines_per_page or None]
+        if self.trocr and low:
             t = time.perf_counter()
             self._reread(image, low, self.trocr, "trocr", margin=cfg.trocr.accept_margin)
             seconds["trocr"] = time.perf_counter() - t
@@ -116,7 +129,7 @@ class PageReader:
             t = time.perf_counter()
             self._reread(image, bad, self.vlm, "vlm", margin=0.0)
             seconds["vlm"] = time.perf_counter() - t
-        return lines, {k: round(v, 3) for k, v in seconds.items()}
+        return lines, rows, {k: round(v, 3) for k, v in seconds.items()}
 
     @staticmethod
     def _reread(image: Image.Image, lines: list[Line], recognizer: LineRecognizer, source: str, margin: float) -> None:
@@ -199,6 +212,7 @@ def question_echo(line: str, question: str) -> tuple[float, int]:
 
 def assign_questions(readings: list[PageReading], expected: set[int] | None = None,
                      mcq_numbers: list[int] | None = None, questions: dict[int, str] | None = None,
+                     mcq_sources: tuple[str, ...] | list[str] = ("rows", "lines"), mcq_strategy: str = "priority",
                      ) -> tuple[list[PageTranscription], dict[int, StudentAnswer], list[str]]:
     """Assign every line to a question number and join the answers.
 
@@ -245,15 +259,39 @@ def assign_questions(readings: list[PageReading], expected: set[int] | None = No
 
     answers: dict[int, StudentAnswer] = {q: _answer(q, items) for q, items in by_q.items()}
 
-    for p in pages:  # MCQ letters: sequence-based reader on each page
-        for q, (letter, ln) in ocr_mcq_lines(p.lines, mcq_numbers or []).items():
+    mcq_numbers = mcq_numbers or []
+    for p in pages:  # MCQ letters: sequence-based reader on each page, one reading per source
+        found: dict[str, dict[int, tuple[str, Line]]] = {
+            "rows": ocr_mcq_lines(p.rows, mcq_numbers),
+            "lines": ocr_mcq_lines(join_split_lines(p.lines), mcq_numbers),
+        }
+        for q in mcq_numbers:
+            votes = {name: found[name][q] for name in mcq_sources if q in found.get(name, {})}
+            if not votes:
+                continue
+            letter, ln = _pick(votes, mcq_sources, mcq_strategy)
             if q not in answers:
                 answers[q] = _answer(q, [(p.page, ln)])
-            answers[q].mcq_letter = answers[q].mcq_letter or letter
-    for q in mcq_numbers or []:
+            if answers[q].mcq_letter is None:
+                answers[q].mcq_letter = letter
+                answers[q].mcq_votes = {name: v[0] for name, v in votes.items()}
+    for q in mcq_numbers:
         if q in answers and answers[q].mcq_letter is None:
             answers[q].mcq_letter = choice_from_text(answers[q].text)
     return pages, dict(sorted(answers.items())), unassigned
+
+
+def _pick(votes: dict[str, tuple[str, Line]], order: tuple[str, ...] | list[str], strategy: str
+          ) -> tuple[str, Line]:
+    """One MCQ letter from several readings: the first source in `order` (priority), or the majority
+    letter with ties broken by `order` (vote)."""
+    if strategy == "vote":
+        counts: dict[str, int] = {}
+        for letter, _ in votes.values():
+            counts[letter] = counts.get(letter, 0) + 1
+        best = max(counts.values())
+        return next(votes[n] for n in order if n in votes and counts[votes[n][0]] == best)
+    return next(votes[n] for n in order if n in votes)
 
 
 ANSWER_MARK_RE = re.compile(r"^\s*(?:→|⇒|->|=>|[•*])\s*[.:)]?\s*")  # "→. Pune": arrow/bullet before an answer
@@ -317,7 +355,8 @@ def transcribe_sheet(path: str | Path | list[str] | list[Path], settings: Settin
     expected = set(key.numbers) if key and key.questions else None
     mcq = [q.question_no for q in key.questions.values() if q.qtype == "mcq"] if key else []
     questions = {q.question_no: q.question for q in key.questions.values() if q.question} if key else None
-    page_tx, answers, unassigned = assign_questions(readings, expected, mcq, questions)
+    page_tx, answers, unassigned = assign_questions(readings, expected, mcq, questions,
+                                                    settings.mcq.sources, settings.mcq.strategy)
     seconds = {"preprocess": round(t_pre, 3)}
     for stage in ("ocr", "trocr", "vlm"):
         seconds[stage] = round(sum(r.seconds.get(stage, 0.0) for r in fresh), 3)

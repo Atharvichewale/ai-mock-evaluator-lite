@@ -43,6 +43,22 @@ production, open-source models only, no vector database. Newest entries first.
 
 ## Log
 
+### Fix A: MCQ reading (2026-12-06)
+- **Cause found (code review, old vs lite):** the old repo merged detector boxes into rows by vertical centre and
+  recognised each row as ONE crop ("6.  B"). Lite recognises every detector segment on its own crop and joins
+  segments by facing edges (made for slanted long lines). A lone "B" or "6." crop is read badly, and when "6." and
+  "B" stay separate lines the sequence reader sees "6." (no letter) then "B" (no number) and can shift every later
+  answer by one. Same parser (`src/mcq.py`), same OCR models: this explains 43.8% vs the old reader's 92.5%.
+- **Fix:** `PaddleReader.read_page` also returns short rows (centre-merged, <= 45% of the page width) recognised as
+  one crop each (`PageReading.rows`; one extra batched rec call, no extra detection). MCQ letters now come from
+  two sources: `rows` (old reader) and `lines` (segment lines re-joined by row centre, `mcq.join_split_lines`);
+  `mcq.strategy: priority` (rows first, lines fill gaps). Each answer keeps `mcq_votes` for audit.
+- MCQ-shaped lines ("6. B") never go to TrOCR; TrOCR capped at 12 lines per page (lowest confidence first).
+- Page-cache version 3: pages are re-read once on the next run.
+- **Not measured yet** (OCR model hosts are blocked in the build sandbox): run `python scripts/mcq_ablation.py
+  --limit 4` on Kaggle/laptop; it prints `lines_raw` (old lite behaviour), `lines`, `rows`, `final` per sheet.
+- Tests: 126 passing (MOCK), incl. the split-row shift reproduced and fixed, rows-vs-lines priority, TrOCR cap.
+
 ### Steps 8-11 (2026-12-05)
 - **Laptop benchmark (real models, stand-in for Kaggle)**: 4-core / 8-thread, 8 GB laptop, Student_1-4,
   `qwen3-1.7b`, escalation off (`results/laptop/`):

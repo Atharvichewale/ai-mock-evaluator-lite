@@ -76,6 +76,7 @@ class PageReading(BaseModel):
     height: int
     blank: bool = False
     lines: list[Line] = Field(default_factory=list)
+    rows: list[Line] = Field(default_factory=list)   # short rows read as one crop each (MCQ answers "6.  B")
     seconds: dict[str, float] = Field(default_factory=dict)  # ocr / trocr / vlm (VLM timed separately)
     reader: dict[str, str] = Field(default_factory=dict)      # models used (for the cache fingerprint / report)
 
@@ -97,6 +98,7 @@ class StudentAnswer(BaseModel):
     min_confidence: float = 0.0
     sources: list[LineSource] = Field(default_factory=list)
     mcq_letter: str | None = None      # MCQ: letter read by the sequence-based MCQ reader (src/mcq.py)
+    mcq_votes: dict[str, str] = Field(default_factory=dict)  # MCQ: letter per reading source (rows / lines)
 
     @property
     def attempted(self) -> bool:

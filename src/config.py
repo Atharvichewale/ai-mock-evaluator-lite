@@ -120,6 +120,8 @@ class OcrConfig(BaseModel):
     max_side: int = 2000
     low_confidence: float = 0.80
     enable_mkldnn: bool | None = None
+    row_reading: bool = True          # also read short rows (MCQ answers) as one crop each
+    row_max_width: float = 0.45       # a "short row" is at most this share of the page width
 
 
 class TrocrConfig(BaseModel):
@@ -130,6 +132,7 @@ class TrocrConfig(BaseModel):
     batch_size: int = 8
     accept_margin: float = 0.0
     still_unreadable: float = 0.50
+    max_lines_per_page: int | None = 12   # lowest-confidence lines first; null = no cap
 
 
 class VlmConfig(BaseModel):
@@ -208,7 +211,8 @@ class GraderConfig(BaseModel):
 
 class McqConfig(BaseModel):
     enabled: bool = True
-    sources: list[str] = Field(default_factory=lambda: ["ocr"])
+    sources: list[str] = Field(default_factory=lambda: ["rows", "lines"])  # vote; ties -> first source
+    strategy: Literal["vote", "priority"] = "priority"
 
 
 class CostConfig(BaseModel):

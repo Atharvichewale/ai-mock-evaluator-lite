@@ -99,6 +99,33 @@ def ocr_mcq_lines(lines: list[Line], mcq_numbers: list[int]) -> dict[int, tuple[
     return out
 
 
+def join_split_lines(lines: list[Line], tolerance: float = 0.5) -> list[Line]:
+    """Join lines that sit on the same row by vertical centre (e.g. "6." and "B" read as two lines).
+
+    Segment-level line grouping (src/geometry.group_segments) follows slanted handwriting by comparing facing
+    edges, which can leave a small number and a tall letter apart. Then the sequence reader saw "6." (no
+    letter) and "B" (no number) as two rows and could shift every later answer by one. Text only: works on
+    cached readings too.
+    """
+    from src.geometry import merge_rows
+    from src.schemas import BBox
+
+    if not lines:
+        return []
+    out = []
+    for row in merge_rows([ln.bbox for ln in lines], tolerance):
+        if len(row) == 1:
+            out.append(lines[row[0]])
+            continue
+        parts = [lines[i] for i in row]
+        weight = sum(max(1, len(p.text)) for p in parts)
+        conf = sum(max(1, len(p.text)) * p.confidence for p in parts) / weight
+        out.append(parts[0].model_copy(update={
+            "text": " ".join(p.text for p in parts), "confidence": conf,
+            "bbox": BBox.union([p.bbox for p in parts]), "polys": [q for p in parts for q in p.polys]}))
+    return out
+
+
 def ocr_mcq_letters(lines: list[Line], mcq_numbers: list[int]) -> dict[int, str]:
     """{question_no: letter} for one page (see `ocr_mcq_lines`)."""
     return {q: letter for q, (letter, _) in ocr_mcq_lines(lines, mcq_numbers).items()}

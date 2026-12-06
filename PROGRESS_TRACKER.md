@@ -46,6 +46,19 @@ production, open-source models only, no vector database. Newest entries first.
 
 ## Log
 
+### Kaggle run 2026-12-06: MCQ ablation (cell 9b), Student_1-4, 80 letters
+| Source | Student_1 | Student_2 | Student_3 | Student_4 | Total |
+|---|---|---|---|---|---|
+| `lines_raw` (old lite) | 17 | 8 | 2 | 7 | 42.5% |
+| `lines` (re-joined) | 17 | **18** | 2 | 7 | **55.0%** |
+| `rows` (whole-crop) | 18 | 4 | 2 | 0 | 30.0% |
+| `final` (rows first) | 18 | 4 | 3 | 7 | 40.0% |
+- Re-joining split lines works (Student_2: 8 -> 18). Whole-row crops do NOT carry the old repo's 92.5% over to
+  this handwriting (Student_2 page 1 is a clean "n. X" column, yet rows read 4/20).
+- Change: `mcq.sources: [lines, rows]` (lines first, rows fill gaps) -> 55.0% on the same cached pages.
+- Open: Student_3 and Student_4 fail with every source (2/20, 7/20) -> different cause (layout?). Needs
+  `scripts/mcq_ablation.py --sheets Student_3,Student_4 --show` output.
+
 ### Kaggle run 2026-12-06 (cells 9b, 10): E-L1 Paddle oneDNN crash on Linux
 - Both `scripts/mcq_ablation.py` and `scripts/benchmark.py` stopped at the first page:
   `NotImplementedError: ConvertPirAttribute2RuntimeAttribute not support [pir::ArrayAttribute<pir::DoubleAttribute>]`

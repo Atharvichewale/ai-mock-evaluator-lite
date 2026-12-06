@@ -292,16 +292,16 @@ def test_merge_rows_groups_by_centre():
     assert merge_rows(boxes) == [[1, 0], [2]]  # left to right within a row
 
 
-def test_rows_source_wins_and_votes_are_kept():
+def test_source_order_decides_and_votes_are_kept():
     rows = [line(f"{i}. {c}", 40 * i, x0=10) for i, c in enumerate("DCBA", 1)]
     lines = [line(f"{i}. {c}", 40 * i, x0=10) for i, c in enumerate("DCBC", 1)]  # Q4 misread in the lines
     page = PageReading(image_hash="h", width=1000, height=1400, lines=lines, rows=rows)
     _, answers, _ = assign_questions([page], expected=set(range(1, 21)), mcq_numbers=list(range(1, 21)))
-    assert answers[4].mcq_letter == "A"
+    assert answers[4].mcq_letter == "C"  # default: lines first (measured best on Kaggle, 2026-12-06)
     assert answers[4].mcq_votes == {"rows": "A", "lines": "C"}
     _, answers, _ = assign_questions([page], expected=set(range(1, 21)), mcq_numbers=list(range(1, 21)),
-                                     mcq_sources=["lines", "rows"])
-    assert answers[4].mcq_letter == "C"
+                                     mcq_sources=["rows", "lines"])
+    assert answers[4].mcq_letter == "A"
 
 
 def test_lines_fill_gaps_when_rows_are_missing():

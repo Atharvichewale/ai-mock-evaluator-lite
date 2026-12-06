@@ -211,7 +211,7 @@ class GraderConfig(BaseModel):
 
 class McqConfig(BaseModel):
     enabled: bool = True
-    sources: list[str] = Field(default_factory=lambda: ["rows", "lines"])  # vote; ties -> first source
+    sources: list[str] = Field(default_factory=lambda: ["lines", "rows"])  # first source wins (priority)
     strategy: Literal["vote", "priority"] = "priority"
 
 

@@ -198,8 +198,9 @@ grader:
 
 mcq:
   enabled: true
-  sources: [rows, lines]        # rows = short rows read as one crop (old repo's reader, run #3: 92.5%);
-                                # lines = segment-level lines re-joined by row centre. Compare: scripts/mcq_ablation.py
+  sources: [lines, rows]        # lines = segment lines re-joined by row centre (Kaggle 2026-12-06, Student_1-4: 55.0%);
+                                # rows = short rows read as one crop (30.0% - worse on this handwriting), fills gaps only.
+                                # Re-measure with scripts/mcq_ablation.py after any OCR change
   strategy: priority            # priority = first source that read a letter wins | vote = majority, ties -> order
 
 cost:                           # defaults for scripts/estimate_cost.py

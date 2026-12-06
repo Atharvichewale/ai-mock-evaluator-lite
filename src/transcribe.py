@@ -212,7 +212,7 @@ def question_echo(line: str, question: str) -> tuple[float, int]:
 
 def assign_questions(readings: list[PageReading], expected: set[int] | None = None,
                      mcq_numbers: list[int] | None = None, questions: dict[int, str] | None = None,
-                     mcq_sources: tuple[str, ...] | list[str] = ("rows", "lines"), mcq_strategy: str = "priority",
+                     mcq_sources: tuple[str, ...] | list[str] = ("lines", "rows"), mcq_strategy: str = "priority",
                      ) -> tuple[list[PageTranscription], dict[int, StudentAnswer], list[str]]:
     """Assign every line to a question number and join the answers.
 

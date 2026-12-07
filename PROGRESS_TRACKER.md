@@ -46,6 +46,14 @@ production, open-source models only, no vector database. Newest entries first.
 
 ## Log
 
+### 2026-12-07: finishing
+- Screenshots fixed (the pushed app_upload.png was a saved web page; annotated sheet was a folder) and labelled as
+  MOCK mode. Results table: Q, Type, Status, Marks, Context used first (context_used visible without scrolling).
+- Notebook: FINISH cell (cells 1-5 + FINISH: 2 sheets x qwen3-1.7b / qwen3-4b-instruct, prints summary.md and
+  benchmark.json to paste back) and cell 13: launch the app with a public link (Gradio share, cloudflared quick
+  tunnel via subprocess.Popen --protocol http2 as backup).
+- **Left:** paste the FINISH output -> choose the default grader, `estimate_cost.py`, `update_docs.py`, push.
+
 ### Kaggle run 2026-12-06 (cell 10, Stage 1 part): MCQ 91.3%, ~60 s per sheet
 - Kaggle CPU: 4 vCPU / **2 physical cores**, 33.7 GB RAM, Xeon 2.20 GHz, oneDNN off.
 - MCQ letters read (benchmark Stage 1, Student_1-4): 18 + 18 + 17 + 20 = **73/80 = 91.3%**

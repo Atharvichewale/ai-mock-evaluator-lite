@@ -1,0 +1,446 @@
+{
+ "sheet_name": "Student_answer",
+ "exam": "demo_answer_key-84298c93ae",
+ "score": "4/5",
+ "grade": {
+  "sheet_name": "Student_answer",
+  "total": 4.0,
+  "max_total": 5.0,
+  "questions": {
+   "1": {
+    "question_no": 1,
+    "qtype": "short",
+    "question": "What is photosynthesis?",
+    "max_marks": 2.0,
+    "marks": 2.0,
+    "status": "correct",
+    "student_answer": "process by which green plants use sunlight, water and carbon dioxide, with the help of chlorophyll, to make glucose (food) and release oxygen.",
+    "expected": "Photosynthesis is the process by which green plants use sunlight, water and carbon dioxide, with the help of chlorophyll, to make glucose (food) and release oxygen.",
+    "checks": [
+     {
+      "point": "Key idea of the model answer: Photosynthesis is the process by which green plants use sunlight, water and carbon dioxide, with the help of chlorophyll, to make glucose (food) and release oxygen.",
+      "marks": 2.0,
+      "verdict": "yes",
+      "awarded": 2.0
+     }
+    ],
+    "mistakes": [],
+    "summary": "2/2: key idea correct.",
+    "teacher_comment": "Good start; add the missing key terms from the model answer.",
+    "confidence": 0.9,
+    "ocr_confidence": 0.914,
+    "context_used": "key+chapter",
+    "context_label": "Answer key (marks); chapter for the comment only: synthetic_science.md 'Photosynthesis' (17.6)",
+    "grader": "qwen3-4b-instruct",
+    "escalated": false,
+    "needs_review": false,
+    "review_reasons": []
+   },
+   "2": {
+    "question_no": 2,
+    "qtype": "short",
+    "question": "State Newton's first law of motion.",
+    "max_marks": 2.0,
+    "marks": 1.0,
+    "status": "partial",
+    "student_answer": "An object remains at rest or continues to move in a",
+    "expected": "An object remains at rest or continues to move in a straight line with uniform speed unless an external force acts on it.",
+    "checks": [
+     {
+      "point": "Key idea of the model answer: An object remains at rest or continues to move in a straight line with uniform speed unless an external force acts on it.",
+      "marks": 2.0,
+      "verdict": "partly",
+      "awarded": 1.0
+     }
+    ],
+    "mistakes": [
+     "Some key points are missing."
+    ],
+    "summary": "1/2: key idea only partly correct.",
+    "teacher_comment": "Good start; add the missing key terms from the model answer.",
+    "confidence": 0.9,
+    "ocr_confidence": 0.821,
+    "context_used": "key+chapter",
+    "context_label": "Answer key (marks); chapter for the comment only: synthetic_science.md 'Newton's first law of motion' (18.3)",
+    "grader": "qwen3-4b-instruct",
+    "escalated": false,
+    "needs_review": false,
+    "review_reasons": []
+   },
+   "3": {
+    "question_no": 3,
+    "qtype": "short",
+    "question": "What is the capital of France?",
+    "max_marks": 1.0,
+    "marks": 1.0,
+    "status": "correct",
+    "student_answer": "Paris",
+    "expected": "Paris",
+    "checks": [
+     {
+      "point": "Key idea of the model answer: Paris",
+      "marks": 1.0,
+      "verdict": "yes",
+      "awarded": 1.0
+     }
+    ],
+    "mistakes": [],
+    "summary": "1/1: key idea correct.",
+    "teacher_comment": "Good start; add the missing key terms from the model answer.",
+    "confidence": 0.5,
+    "ocr_confidence": 0.79,
+    "context_used": "key",
+    "context_label": "Answer key",
+    "grader": "qwen3.5-4b",
+    "escalated": true,
+    "needs_review": true,
+    "review_reasons": [
+     "grader confidence 0.50 < 0.6 after escalation"
+    ]
+   }
+  },
+  "summary": "Scored 4/5 (80%). Correct: Q1, Q3. Partial: Q2. Incorrect: none. Not attempted: none. Needs human review: Q3.",
+  "teacher_comment": "Mock comment: revise the missing points and write complete sentences.",
+  "needs_review": true,
+  "calls": [
+   {
+    "profile": "qwen3-4b-instruct",
+    "questions": [
+     1,
+     2,
+     3
+    ],
+    "seconds": 0.004,
+    "ok": true,
+    "error": ""
+   },
+   {
+    "profile": "qwen3.5-4b",
+    "questions": [
+     3
+    ],
+    "seconds": 0.003,
+    "ok": true,
+    "error": ""
+   }
+  ],
+  "seconds": 0.017
+ },
+ "integrity": {
+  "sheet_name": "Student_answer",
+  "score": 0.0,
+  "needs_review": false,
+  "auto_rejected": false,
+  "status": "No integrity concerns",
+  "flags": [],
+  "check_scores": {},
+  "ai_probabilities": [
+   0.02
+  ],
+  "seconds": {
+   "metadata": 0.001,
+   "duplicate": 0.068,
+   "ai_image": 0.0
+  }
+ },
+ "contexts": {
+  "1": {
+   "used": "key+chapter",
+   "marks_from": "key",
+   "label": "Answer key (marks); chapter for the comment only: synthetic_science.md 'Photosynthesis' (17.6)",
+   "chunks": [
+    {
+     "source": "synthetic_science.md",
+     "page": null,
+     "section": "Photosynthesis",
+     "score": 17.59,
+     "text": "Green plants make their own food. The process is called photosynthesis. It takes place mainly in the leaves, inside small structures called chloroplasts that contain the green pigment chlorophyll. Chlorophyll absorbs sunlight. Using this light energy, the plant combines carbon dioxide taken from the air through tiny pores called stomata with water absorbed by the roots. The products are glucose, which the plant uses as food or stores as starch, and oxygen, which is released into the atmosphere. The overall reaction can be written as: carbon dioxide + water, in the presence of sunlight and chlorophyll, gives glucose + oxygen. Photosynthesis is the source of almost all the oxygen in the air and of the food in every food chain."
+    }
+   ]
+  },
+  "2": {
+   "used": "key+chapter",
+   "marks_from": "key",
+   "label": "Answer key (marks); chapter for the comment only: synthetic_science.md 'Newton's first law of motion' (18.3)",
+   "chunks": [
+    {
+     "source": "synthetic_science.md",
+     "page": null,
+     "section": "Newton's first law of motion",
+     "score": 18.3,
+     "text": "Newton's first law of motion states that an object remains at rest, or continues to move in a straight line with uniform speed, unless an external unbalanced force acts on it. This tendency of an object to resist a change in its state of rest or of uniform motion is called inertia, so the first law is also called the law of inertia. Example: passengers in a bus lurch forward when the bus stops suddenly, because their bodies tend to keep moving."
+    }
+   ]
+  },
+  "3": {
+   "used": "key",
+   "marks_from": "key",
+   "label": "Answer key",
+   "chunks": []
+  }
+ },
+ "transcription": {
+  "sheet_name": "Student_answer",
+  "pages": [
+   {
+    "image_hash": "d9a6f1d2e602fe232c6ef19212ad0c68ca16c9b7c4e97d7426353d78e0492877",
+    "width": 2339,
+    "height": 1933,
+    "blank": false,
+    "lines": [
+     {
+      "text": "1. Photosynthesis is the process by which",
+      "bbox": {
+       "x0": 32,
+       "y0": 0,
+       "x1": 2337,
+       "y1": 129
+      },
+      "confidence": 0.776,
+      "source": "trocr",
+      "ocr_text": "1. Photosynthesis is the process by which",
+      "ocr_confidence": 0.626,
+      "polys": [],
+      "question_no": 1,
+      "echo_words": 3
+     },
+     {
+      "text": "green plants use sunlight, water and carbon",
+      "bbox": {
+       "x0": 22,
+       "y0": 260,
+       "x1": 2320,
+       "y1": 390
+      },
+      "confidence": 0.922,
+      "source": "ocr",
+      "ocr_text": "green plants use sunlight, water and carbon",
+      "ocr_confidence": 0.922,
+      "polys": [],
+      "question_no": 1,
+      "echo_words": 0
+     },
+     {
+      "text": "dioxide, with the help of chlorophyll, to",
+      "bbox": {
+       "x0": 8,
+       "y0": 521,
+       "x1": 2337,
+       "y1": 652
+      },
+      "confidence": 0.976,
+      "source": "ocr",
+      "ocr_text": "dioxide, with the help of chlorophyll, to",
+      "ocr_confidence": 0.976,
+      "polys": [],
+      "question_no": 1,
+      "echo_words": 0
+     },
+     {
+      "text": "make glucose (food) and release oxygen.",
+      "bbox": {
+       "x0": 2,
+       "y0": 871,
+       "x1": 2314,
+       "y1": 925
+      },
+      "confidence": 0.984,
+      "source": "ocr",
+      "ocr_text": "make glucose (food) and release oxygen.",
+      "ocr_confidence": 0.984,
+      "polys": [],
+      "question_no": 1,
+      "echo_words": 0
+     },
+     {
+      "text": "2. An object remains at rest or continues to",
+      "bbox": {
+       "x0": 0,
+       "y0": 932,
+       "x1": 2337,
+       "y1": 1024
+      },
+      "confidence": 0.797,
+      "source": "trocr",
+      "ocr_text": "2. An object remains at rest or continues to",
+      "ocr_confidence": 0.647,
+      "polys": [],
+      "question_no": 2,
+      "echo_words": 0
+     },
+     {
+      "text": "move in a",
+      "bbox": {
+       "x0": 40,
+       "y0": 1325,
+       "x1": 2328,
+       "y1": 1439
+      },
+      "confidence": 0.941,
+      "source": "ocr",
+      "ocr_text": "move in a",
+      "ocr_confidence": 0.941,
+      "polys": [],
+      "question_no": 2,
+      "echo_words": 0
+     },
+     {
+      "text": "3. Paris",
+      "bbox": {
+       "x0": 0,
+       "y0": 1679,
+       "x1": 2321,
+       "y1": 1804
+      },
+      "confidence": 0.79,
+      "source": "trocr",
+      "ocr_text": "3. Paris",
+      "ocr_confidence": 0.64,
+      "polys": [],
+      "question_no": 3,
+      "echo_words": 0
+     }
+    ],
+    "rows": [
+     {
+      "text": "move in a",
+      "bbox": {
+       "x0": 40,
+       "y0": 1325,
+       "x1": 2328,
+       "y1": 1439
+      },
+      "confidence": 0.941,
+      "source": "ocr",
+      "ocr_text": "move in a",
+      "ocr_confidence": 0.941,
+      "polys": [],
+      "question_no": null,
+      "echo_words": 0
+     },
+     {
+      "text": "3. Paris",
+      "bbox": {
+       "x0": 0,
+       "y0": 1679,
+       "x1": 2321,
+       "y1": 1804
+      },
+      "confidence": 0.64,
+      "source": "ocr",
+      "ocr_text": "3. Paris",
+      "ocr_confidence": 0.64,
+      "polys": [],
+      "question_no": null,
+      "echo_words": 0
+     }
+    ],
+    "seconds": {
+     "ocr": 0.091,
+     "trocr": 0.004,
+     "vlm": 0.0
+    },
+    "reader": {
+     "ocr": "mock-ocr",
+     "trocr": "mock-trocr",
+     "vlm": "none"
+    },
+    "page": 0
+   }
+  ],
+  "answers": {
+   "1": {
+    "question_no": 1,
+    "text": "process by which green plants use sunlight, water and carbon dioxide, with the help of chlorophyll, to make glucose (food) and release oxygen.",
+    "segments": [
+     {
+      "page": 0,
+      "bbox": {
+       "x0": 2,
+       "y0": 0,
+       "x1": 2337,
+       "y1": 925
+      }
+     }
+    ],
+    "confidence": 0.914,
+    "min_confidence": 0.776,
+    "sources": [
+     "ocr",
+     "trocr"
+    ],
+    "mcq_letter": null,
+    "mcq_votes": {}
+   },
+   "2": {
+    "question_no": 2,
+    "text": "An object remains at rest or continues to move in a",
+    "segments": [
+     {
+      "page": 0,
+      "bbox": {
+       "x0": 0,
+       "y0": 932,
+       "x1": 2337,
+       "y1": 1439
+      }
+     }
+    ],
+    "confidence": 0.821,
+    "min_confidence": 0.797,
+    "sources": [
+     "ocr",
+     "trocr"
+    ],
+    "mcq_letter": null,
+    "mcq_votes": {}
+   },
+   "3": {
+    "question_no": 3,
+    "text": "Paris",
+    "segments": [
+     {
+      "page": 0,
+      "bbox": {
+       "x0": 0,
+       "y0": 1679,
+       "x1": 2321,
+       "y1": 1804
+      }
+     }
+    ],
+    "confidence": 0.79,
+    "min_confidence": 0.79,
+    "sources": [
+     "trocr"
+    ],
+    "mcq_letter": null,
+    "mcq_votes": {}
+   }
+  },
+  "unassigned": [],
+  "cache_hits": 1,
+  "seconds": {
+   "preprocess": 0.659,
+   "ocr": 0.0,
+   "trocr": 0.0,
+   "vlm": 0.0,
+   "total": 0.722
+  }
+ },
+ "annotated": [
+  "C:\\Users\\athar\\AppData\\Local\\Temp\\evaluation_2n9l0sgz\\Student_answer_page1_annotated.png",
+  "C:\\Users\\athar\\AppData\\Local\\Temp\\evaluation_2n9l0sgz\\Student_answer_annotated.png"
+ ],
+ "seconds": {
+  "transcribe": 0.723,
+  "integrity": 0.076,
+  "context": 0.001,
+  "grade": 0.017,
+  "annotate": 0.913,
+  "total": 1.73
+ },
+ "mock_models": true,
+ "grader_profile": "qwen3-4b-instruct",
+ "needs_review": true
+}

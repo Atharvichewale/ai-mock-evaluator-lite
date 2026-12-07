@@ -138,6 +138,10 @@ The last cell zips `results/` for download.
 - Full tables: [results/summary.md](results/summary.md) (Kaggle) and [results/laptop/summary.md](results/laptop/summary.md) (laptop).
 <!-- RESULTS_END -->
 
+**Kaggle CPU, Stage 1 after the 2026-12-06 fixes** (4 vCPU / 2 physical cores, Student_1-4): MCQ letters read
+**73/80 = 91.3%** (was 43.8%; old GPU 97.5%), reading ~60 s per 4-page sheet (laptop: 155 s). Grading numbers on
+this machine: pending the FINISH cell of the notebook.
+
 ## Cost (5,000 sheets / month, one 8 vCPU / 32 GB server)
 
 <!-- COST_START -->

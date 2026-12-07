@@ -104,17 +104,18 @@ def overall_markdown(r: EvaluationReport) -> str:
 def report_table(r: EvaluationReport) -> pd.DataFrame:
     rows = []
     for n, q in r.grade.questions.items():
-        rows.append({
+        answer = q.student_answer or "-"
+        rows.append({  # what a teacher scans first comes first; the full answer text is in the JSON report
             "Q": n,
             "Type": q.qtype.upper(),
-            "Student answer (OCR)": q.student_answer or "-",
             "Status": STATUS[q.status] + (" (check)" if q.needs_review and q.status != "manual_review" else ""),
             "Marks": f"{q.marks:g}/{q.max_marks:g}",
-            "Checklist": "\n".join(f"{c.verdict}: {c.point} ({c.awarded:g}/{c.marks:g})" for c in q.checks) or "-",
             "Context used": r.contexts[n].label if n in r.contexts else "-",
             "Summary": q.summary,
             "Teacher comment": q.teacher_comment,
+            "Student answer (OCR)": answer if len(answer) <= 90 else answer[:87].rstrip() + "...",
             "Mistakes": "\n".join(f"• {m}" for m in q.mistakes) or "-",
+            "Checklist": "\n".join(f"{c.verdict}: {c.point} ({c.awarded:g}/{c.marks:g})" for c in q.checks) or "-",
             "Graded by": q.grader + (" (escalated)" if q.escalated else ""),
         })
     return pd.DataFrame(rows)

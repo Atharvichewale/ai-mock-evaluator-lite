@@ -12,7 +12,9 @@ returns:
 - the sheet annotated with ticks, crosses and marks.
 
 ![App: upload and settings](docs/images/app_upload.png)
-<!-- screenshot placeholder: docs/images/app_upload.png -->
+
+*Screenshots are from MOCK mode (fake models, used for the UI and tests): the reading and marks in them are not
+real results. Real results are in [Results](#results).*
 
 ## App flow
 
@@ -21,16 +23,14 @@ returns:
    answer can still be graded from the chapter notes.
 3. **Evaluate**. The app shows:
    - the score and the integrity flags;
-   - a per-question table: the student's answer as read, status, marks, checklist verdicts, **which context was
-     used**, a summary, the teacher comment and mistakes;
+   - a per-question table: status, marks, **which context was used**, a summary, the teacher comment, the
+     student's answer as read, mistakes and checklist verdicts;
    - the annotated pages;
    - a JSON report to download.
 
-![Results table](docs/images/app_results.png)
-<!-- screenshot placeholder: docs/images/app_results.png -->
+![Results: score, integrity, and the per-question table with the context used (MOCK mode)](docs/images/app_results.png)
 
-![Annotated sheet](docs/images/annotated_sheet.png)
-<!-- screenshot placeholder: docs/images/annotated_sheet.png -->
+![Annotated sheet: tick / partial / review marks, marks per question, total box (MOCK mode)](docs/images/annotated_sheet.png)
 
 ## Architecture
 

@@ -91,6 +91,7 @@ def test_app_callback_mock(settings, monkeypatch):
         progress=lambda *a, **k: None)
     assert "Student_answer" in score and "/5" in score and "never rejected" in integrity
     assert list(table["Q"]) == [1, 2, 3] and "Context used" in table.columns
+    assert list(table.columns[:5]) == ["Q", "Type", "Status", "Marks", "Context used"]  # visible without scrolling
     assert pages and downloads[0].endswith("_report.json")
 
 
